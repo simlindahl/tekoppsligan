@@ -4,24 +4,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Posten i Villsocknen · Kvarnbäcken</title>
 <link rel="stylesheet" href="book.css">
-<main id="book" data-mode="cover">
-<div class="land"></div>
-<div class="land sky"></div>
-<div class="land path"></div>
-<div class="land bank"></div>
-<div id="mill" class="cut"></div>
-<div id="house" class="cut"></div>
-<canvas width="1600" height="900" aria-label="Kvarnbäcken. Tryck på ett lysande brev för att gå dit och leverera. Styr också med piltangenter och mellanslag eller handkontroll och A."></canvas>
-<div id="turn"></div>
-<div id="cover">
-<div class="ink"><small>FÖRSTA UPPSLAGET</small><h1>Posten i<br>Villsocknen</h1><i>Kvarnbäcken</i></div>
-<div class="cut portrait"></div>
-<button id="open">Vänd blad &nbsp;➜</button>
+<link rel="stylesheet" href="trials.css">
+<main id="book" data-scene="menu">
+<canvas width="1600" height="900" aria-label="Tryck dit du vill gå eller använd piltangenterna. Tryck på flikar och hus eller använd mellanslag."></canvas>
+<div id="menu">
+<header><small>POSTEN I VILLSOCKNEN</small><h1>Kvarnbäcken</h1></header>
+<nav>
+<button><canvas width="400" height="290"></canvas><b>Det blyga huset</b><i>Smyg mellan buskarna</i></button>
+<button><canvas width="400" height="290"></canvas><b>Herr Nys</b><i>Fånga vinden</i></button>
+<button><canvas width="400" height="290"></canvas><b>Den vikbara världen</b><i>Vik ihop bäcken</i></button>
+</nav>
+<a href="brevrundan.html">✉ &nbsp; Första brevrundan</a>
 </div>
-<aside id="panel" hidden><section><small>KVARNBÄCKEN</small><h2></h2>
-<p></p><button id="resume"></button> <button id="volume">Ljud på</button></section></aside>
-<button id="pause" aria-label="Pausa" hidden>Ⅱ</button>
-<output aria-live="polite"></output>
+<div id="hud" hidden><button id="back" aria-label="Till uppslagen">‹</button><output></output><button id="pause" aria-label="Pausa">Ⅱ</button></div>
+<aside id="panel" hidden><section><small></small><h2></h2><p></p><button id="resume"></button> <button id="other">Alla uppslag</button> <button id="volume">Ljud på</button></section></aside>
 </main>
-<script type="module" src="game.mjs"></script>
+<script type="module" src="trials.mjs"></script>
 </html>

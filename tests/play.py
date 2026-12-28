@@ -7,7 +7,7 @@ with sync_playwright() as pw:
     page = browser.new_page(viewport={"width":844,"height":390}, has_touch=True)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(sys.argv[1].rstrip("/") + "/")
+    page.goto(sys.argv[1].rstrip("/") + "/brevrundan.html")
     page.tap("#open")
     page.wait_for_selector("[data-mode=play]")
     page.tap("#pause")

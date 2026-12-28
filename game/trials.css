@@ -1,0 +1,16 @@
+#menu{position:absolute;inset:0;text-align:center;background:linear-gradient(#5430121c,#75361a4d),url(dawn.webp) center/cover}
+header,nav button,#menu a,output{background:radial-gradient(#fff8df,#ffe5b6);border:.25cqw solid #a15e37;outline:.35cqw solid #fff4d1;box-shadow:0 .7cqw 1.6cqw #40191e66}
+header{margin:2cqw auto;width:42%;padding:1cqw;border-radius:1cqw 1cqw 4cqw 4cqw;transform:rotate(-2deg)}
+h1{font-size:5.7cqw;margin:.4cqw 0}nav{display:flex;justify-content:center;gap:2.4cqw;margin:3.3cqw 0 3cqw}
+nav button{width:26.8cqw;padding:.7cqw .7cqw 1.45cqw;border-radius:1.5cqw;position:relative;transition:transform .2s}
+nav button:first-child{rotate:-3deg}nav button:last-child{rotate:3deg}
+nav canvas{position:static;display:block;height:auto;border-radius:1cqw;margin-bottom:1cqw}
+nav b,nav i{display:block;font-size:2.42cqw;letter-spacing:-.06em}nav i{font-weight:400;font-size:1.72cqw;letter-spacing:0;margin-top:.35cqw}
+nav button.selected,nav button:hover{transform:translateY(-1.3cqw);outline-color:#ffbf48}
+nav button.won:after{content:'✓';position:absolute;right:-1cqw;top:-1cqw;border-radius:50%;background:#286d5c;color:white;border:.28cqw solid #fff4d1;width:4cqw;line-height:4cqw}
+#menu a,output{display:inline-block;font:bold 1.9cqw Georgia;color:#71361d;text-decoration:none;padding:.75cqw 2cqw;border-radius:4cqw}
+#hud{position:absolute;inset:3% 2% auto;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+#hud button{position:static;width:5.8cqw;height:5.8cqw;padding:0;pointer-events:auto}
+#back{font-size:4cqw}output{font-size:2.1cqw}#other,#volume,#resume{font-size:1.9cqw;padding:1cqw 1.4cqw}
+@media(prefers-reduced-motion:reduce){nav button{transition:none}}
+#hud output{position:static;clip-path:none;max-width:76%;text-align:center}
