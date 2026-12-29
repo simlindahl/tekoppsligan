@@ -1,7 +1,7 @@
 // Sagolika upptåg. Time is simulation time except at the picnic.
 const Playtime=(()=>{
  const tau=2*Math.PI;
- const shows=[[2,4,12,1],[1,3,7,10],[6,8,9,11]];
+ const shows=[[2,4,12,5],[1,3,7,10],[6,8,9,11]];
  const profiles={A:[.19,7,1],B:[.33,4,.85],C:[.14,9,1.3],mix:[.28,6.6,1]};
  const api={profile:'mix'};
  let round,photo,score,request,lock,contact,dance,previous,pass,shutter,waveAt;
@@ -84,7 +84,7 @@ const Playtime=(()=>{
   const show=event(t);if(!show)return;
   const [n,k]=show,p=still?.5:k;
   c.save();c.globalAlpha=Math.min(1,k*7,(1-k)*7);
-  const a=210+(1-2*p)*Math.min(322,W*.37),b=line(a-210);
+  const a=345+(1-2*p)*Math.min(215,W*.24),b=line(a-210);
   if(!n){
    const px=Math.min(584,W-122),py=150+9*Math.sin(u*4);
    const sneeze=Math.max(0,1-Math.abs(p-.59)*12);
@@ -101,9 +101,13 @@ const Playtime=(()=>{
     const at=cube(t,j);
     if(at&&!collected.has(j))sprite(c,13,at[0],at[1],38,at[2]*7+j)
    }
+  }else if(n===5){
+   const arc=Math.sin(Math.PI*p);
+   sprite(c,5,a,b-36-166*arc,132,Math.cos(p*Math.PI)*.82,true);
+   for(let j=0;j<8;j++)star(a+j*9,b-26-arc*(140-j*14),6,"#fff4c4")
   }else if(n===6){
    sprite(c,6,355,b-90,220,.15*Math.sin(u*3));
-   for(let j=0;j<9;j++)Story.oval(c,210+j*4,line(0)-170*((j*.17+u*2)%1),8,16,'#b4faffb8')
+   for(let j=0;j<9;j++)Story.oval(c,224+j*4,line(0)-170*((j*.17+u*2)%1),8,16,'#b4faffb8')
   }else if(n===4){
    sprite(c,4,a,b-62,139);
    const f=limited((t-impact)*1.8);

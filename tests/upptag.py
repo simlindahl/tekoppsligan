@@ -28,4 +28,11 @@ with sync_playwright() as pw:
    return {counts,shows,wet:wet/total,mean:times.flat().reduce((a,b)=>a+b)/12}
   }""",profile)
   print(profile,result,flush=True)
+ assert p.evaluate('''()=>{
+  const ids=new Set();
+  for(course=0;course<3;course++)for(let i=0;i<4;i++){
+   save("show"+course,i);Playtime.reset();ids.add(Playtime.event(10)[0])
+  }
+  return ids.size===12
+ }''')
  b.close()

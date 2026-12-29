@@ -1879,7 +1879,7 @@ function scenery(){
  const tick=reduced.matches?0:clock;
  const float=Math.sin(tick*1.5);
  if(course===0){
-  if(t<3||t>7.3)art('balloon',W*.36-x*.034,158-offset*.42+float*10,185,float*.045);
+  if(!Playtime.event(t))art('balloon',W*.36-x*.034,158-offset*.42+float*10,185,float*.045);
   art('balloon',W*.96-x*.017,131-offset*.32-float*6,84,-float*.05)
  }else if(course===1){
   const ax=l+w*.49,ay=top+h*.21;
