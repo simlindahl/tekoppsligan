@@ -86,6 +86,39 @@ button:focus-visible{outline:3px solid #d66820;outline-offset:3px}
 .finished h1,.finished #tip{display:none}
 .finished #medal{margin:.35em}
 .finished #details{margin:.25em}
+section.visiting>:not(#room){display:none}
+#room h2{color:#932f3d;margin:.18em 0 .4em;font-size:1.75em;font-style:italic}
+#leave{position:absolute;top:1.2em;left:2em;padding:.5em 1em;font-size:.9em}
+#atlas,#wood{height:13.6em;position:relative;overflow:hidden;border:4px double #c58f4a;border-radius:1.6em}
+#atlas{background:linear-gradient(90deg,transparent 28%,#26677824 55%,#472454ad),url(morning.webp) center 48%/cover}
+#atlas svg{width:100%;height:100%;filter:drop-shadow(0 1px 2px #65372b)}
+.airship{position:absolute;height:34%;left:10%;top:5%}
+#atlas button{position:absolute;top:31%;left:2%;width:29%;height:64%;padding:0;background:none;box-shadow:none;margin:0}
+#atlas button:nth-of-type(2){left:35.5%;top:2%}
+#atlas button:last-child{left:69%;top:29%}
+#atlas button img{width:100%;height:70%;object-fit:contain;display:block;filter:drop-shadow(0 .3em .16em #18384970)}
+#atlas span{display:inline-block;background:#174d54;padding:.4em .8em;border:2px solid #fff4d3;border-radius:2em;box-shadow:0 2px 4px #45223377}
+#atlas [aria-pressed=true] span,#action{background:#a23544}
+#wood{background:repeating-linear-gradient(90deg,#ffffff06 0 1px,transparent 2px 9px),linear-gradient(#422735,#945335 58%,#412731 61%,#995631);box-shadow:inset 0 0 1em .3em #341c25}
+#shelf,#album{display:flex;align-items:end;justify-content:space-evenly}
+#shelf{height:62%;border-bottom:.52em ridge #da9753}
+#shelf button{width:23%;background:none;box-shadow:none;padding:.2em;color:#ffedc7;margin:0}
+#shelf :is(img,canvas){width:auto;height:4em;max-width:95%;display:block;margin:auto;object-fit:contain}
+#shelf span{display:inline-block;padding:.28em .54em;border-radius:1em;font-size:.93em}
+#shelf [aria-pressed=true] span{background:#ffdf92;color:#63243d}
+#shelf .locked :is(img,canvas){opacity:.42;filter:grayscale(1)!important}
+#album{height:37%;align-items:center;color:#fff4d4}
+#album img{height:4em;border:.23em solid ivory;transform:rotate(-5deg)}
+#album b{border-radius:50%;border:.18em double #985024;padding:.48em .62em;background:radial-gradient(#fff8ab,#df8b29);color:#733039;box-shadow:0 .2em #572427}
+#album .missing{opacity:.35;filter:grayscale(1)}
+#note{min-height:1.3em;font-weight:bold}
+#tools button{padding:.49em .77em}
+#room>button{padding:.6em 1em}
+@media(prefers-reduced-motion:no-preference){
+ .airship{animation:bob 4s infinite ease-in-out alternate}
+ @keyframes bob{to{transform:translate(18%,8%) rotate(9deg)}}
+ #shelf button:hover :is(img,canvas){transform:rotate(-8deg)}
+}
 </style>
 <main><canvas width=1120 height=630></canvas><button hidden id=back>Ⅱ Paus</button><div hidden id=controls><button id=slide>Sladda</button><button id=rush>Turbo 0/3</button></div>
 <button hidden id=skip>Hoppa över</button><section><img id=crest src="smilla.webp" alt="Smilla"><small><button id=kind>Duell ⇄</button>　✦　<span id=cup>Cupen 0/3</span></small><h1>Tekoppsligan</h1><b hidden id=medal></b>
@@ -95,8 +128,20 @@ button:focus-visible{outline:3px solid #d66820;outline-offset:3px}
 <div id=cups><button>A · Lätt</button><button>B · Studsig</button><button>C · Tung</button></div>
 <div id=summary><canvas id=stage width=840 height=232 aria-label="Prispall"></canvas><p id=details></p><p id=tip></p>
 <button id=again>Kör igen</button><button id=next>Nästa</button><button id=home>Banor</button></div>
-<div id=tools><button id=volume></button><button id=music></button><button id=how>Så spelar du</button></div></div><div hidden id=guide><p>Håll på banan för att stiga, släpp för att dyka.<br>Håll Sladda i teet och släpp för ett trick. Tre sockerbitar ger turbo.</p>
-<small>MELLANSLAG · STIG　 D · SLADDA　 X · TURBO　 P · PAUS</small><p><button id=helpBack>Tillbaka</button></p></div></section>
+<div id=tools><button id=map>Karta</button><button id=cabinet>Porslinsskåp</button><button id=volume></button><button id=music></button><button id=how>Så spelar du</button></div></div><div hidden id=guide><p>Håll på banan för att stiga, släpp för att dyka.<br>Håll Sladda i teet och släpp för ett trick. Tre sockerbitar ger turbo.</p>
+<small>MELLANSLAG · STIG　 D · SLADDA　 X · TURBO　 P · PAUS</small><p><button id=helpBack>Tillbaka</button></p></div><div id=room hidden>
+<button id=leave>‹ Tillbaka</button><h2 id=heading></h2>
+<div id=atlas>
+<svg viewBox="0 0 900 320" preserveAspectRatio="none" aria-hidden="true">
+<path id=trail d="M142 205 Q 225 42 310 103 T 450 100 Q 560 16 615 145 T 756 187" fill="none" stroke="#fff6da" stroke-width="8" stroke-linecap="round" stroke-dasharray="3 15"/>
+</svg>
+<img class=airship src=balloon.webp alt="">
+</div>
+<div id=wood hidden><div id=shelf></div><div id=album></div></div>
+<p id=note aria-live=polite></p>
+<button id=action></button> <button id=switchRoom></button>
+</div>
+</section>
 <div id=break hidden><div><h2>En liten tepaus</h2>
 <button id=resume>Fortsätt</button><button id=restart>Kör om</button><button id=exit>Banor</button>
 <p><button id=sound></button><button id=pauseMusic></button><button id=shadow></button></p></div></div></main>
@@ -417,6 +462,102 @@ function wobble(r){
 const target=()=>[21,19,17][course];
 
 function say(s){toast=s;ttl=1}
+// League progress stays per mode. Outfits are shared and purely cosmetic.
+const outfits=[
+ 'Jordgubb',
+ 'Himmelsblå',
+ 'Havsglas',
+ 'Stjärnplommon'
+];
+const glazes=['','#2373c7','#00917c','#9337a1'];
+const porcelain=[];
+function paintSets(){
+ // Cache the glaze once. Source-atop preserves the painted silhouette on WebKit.
+ porcelain.push(pictures.china);
+ for(let i=1;i<glazes.length;i++){
+  const tile=document.createElement('canvas');
+  tile.width=pictures.china.width;tile.height=pictures.china.height;
+  const brush=tile.getContext('2d');
+  brush.drawImage(pictures.china,0,0);
+  brush.globalCompositeOperation='source-atop';
+  brush.globalAlpha=.56;brush.fillStyle=glazes[i];
+  brush.fillRect(0,0,tile.width,tile.height);
+  porcelain.push(tile);
+  const preview=$('shelf').children[i].firstChild;
+  preview.replaceWith(tile.cloneNode());
+  const sample=$('shelf').children[i].firstChild;
+  sample.getContext('2d').drawImage(tile,0,0)
+ }
+}
+function earned(i){
+ return !i||!!(read('duelCup',[])[i-1]||read('cup',[])[i-1])
+}
+let outfit=read('outfit',0),selection=0;
+if(!Number.isInteger(outfit)||!outfits[outfit]||!earned(outfit))outfit=0;
+function closeRoom(){
+ $('room').hidden=true;panel.classList.remove('visiting')
+}
+function visit(map,index){
+ const wins=read(duel?'duelCup':'cup',[]);
+ const next=tracks.findIndex((_,i)=>!wins[i]);
+ selection=index??(map?(next<0?course:next):outfit);
+ panel.classList.add('visiting');$('room').hidden=false;
+ $('atlas').hidden=!map;$('wood').hidden=map;
+ $('heading').textContent=map?'Turneringskartan':'Porslinsskåpet';
+ $('switchRoom').textContent=map?'Porslinsskåpet':'Turneringskartan';
+ if(map){
+  $('atlas').querySelectorAll('button').forEach((b,i)=>{
+   b.setAttribute('aria-pressed',String(i===selection));
+   b.lastChild.textContent=(wins[i]?'✓ ':i+1+' · ')+tracks[i]
+  });
+  $('note').textContent=(duel?'Duell':'Klassisk')+' · '+wins.filter(Boolean).length+'/3 · '+(next<0?'Ligamästare!':wins[selection]?'Vunnen bana':personalities[selection]);
+  $('action').textContent='Välj '+tracks[selection]
+ }else{
+  $('shelf').querySelectorAll('button').forEach((b,i)=>{
+   b.classList.toggle('locked',!earned(i));
+   b.setAttribute('aria-pressed',String(i===selection));
+   b.lastChild.textContent=(i===outfit?'✓ ':'')+outfits[i]
+  });
+  $('album').replaceChildren();
+  tracks.forEach((name,i)=>{
+   const medal=document.createElement('b');
+   medal.textContent=['Ⅰ','Ⅱ','Ⅲ'][i];medal.title=name;
+   medal.classList.toggle('missing',!earned(i+1));
+   $('album').append(medal);
+   const shot=read('finishPhoto'+i,null);
+   if(shot){
+    const pic=new Image();pic.src=shot;pic.alt='Målfoto från '+name;$('album').append(pic)
+   }
+  });
+  const caption=document.createElement('span');
+  caption.textContent=tracks.filter((_,i)=>earned(i+1)).length+'/3 medaljer';
+  $('album').append(caption);
+  $('note').textContent=earned(selection)?outfits[selection]+' · Kopp och halsduk': 'Vinn på '+tracks[selection-1]+' för att låsa upp '+outfits[selection];
+  $('action').textContent=!earned(selection)?'Till banan':selection===outfit?'Till start':'Använd setet'
+ }
+}
+function tile(parent,src,filter,click){
+ const b=document.createElement('button'),img=new Image();
+ img.src=src+'.webp';img.alt='';img.style.filter=filter;
+ b.append(img,document.createElement('span'));b.onclick=click;$(parent).append(b)
+}
+tracks.forEach((_,i)=>tile('atlas',['isle0','isle1','whale'][i],'',()=>visit(true,i)));
+outfits.forEach((o,i)=>tile('shelf','china','',()=>visit(false,i)));
+$('map').onclick=()=>visit(true);
+$('cabinet').onclick=()=>visit(false);
+$('leave').onclick=closeRoom;
+$('switchRoom').onclick=()=>visit($('atlas').hidden);
+$('action').onclick=()=>{
+ if(!$('atlas').hidden){choose(selection);closeRoom()}
+ else if(!earned(selection)){choose(selection-1);closeRoom()}
+ else if(outfit===selection)closeRoom();
+ else{outfit=selection;save('outfit',outfit);audio.play(['full']);visit(false,outfit)}
+};
+function souvenir(){
+ const card=document.createElement('canvas');card.width=300;card.height=232;
+ card.getContext('2d').drawImage(stage,0,0);
+ try{save('finishPhoto'+course,card.toDataURL('image/jpeg',.78))}catch{/* Local file origins may block canvas export. */}
+}
 function scores(){
  const cleared=read(duel?'duelCup':'cup',[]);
  Array.from($('chart').children).forEach((b,i)=>{
@@ -720,6 +861,7 @@ hold(cv,rise,()=>held=false);
 hold($('slide'),()=>drift=true,release);
 $('rush').onclick=turbo;
 window.onkeydown=e=>{
+ if(!$('room').hidden&&e.code==='Escape'){closeRoom();return}
  if(!$('guide').hidden&&e.code==='Escape'){help(false);return}
  if(run&&['KeyP','Escape'].includes(e.code)){if(!e.repeat)pause(!paused);return}
 
@@ -783,15 +925,17 @@ function update(d){
   t=endTime;bot.pos=endPosition;
   const margin=duel?Math.abs(player.finish-bot.finish):Infinity;
   photo=margin<=.35;awardTime=performance.now();
-  if(photo){photograph();audio.play(['shutter'])}
+  if(photo){photograph();souvenir();audio.play(['shutter'])}
   const won=champion=duel?player.finish<=bot.finish:t<target();
   audio.play([won?'win':'finish']);
   const fresh=!best[m]||t<best[m];
   if(fresh){best[m]=t;save((duel?'duelBest':'best')+course,best);save('ghost'+record(),historyRun)}
+  const prize=won&&!earned(course+1);
   rounds=read(duel?'duelCup':'cup',[]);rounds[course]=rounds[course]||won;save(duel?'duelCup':'cup',rounds);
   result.textContent=(won?'Seger! ':'Förlust · ')+tracks[course]+' '+ 'ABC'[m]+' · '+t.toFixed(2)+' s · '+tricks+' trick'+(fresh?' · Rekord!':'');
   $('cup').textContent=rounds.filter(Boolean).length===3?'Ligamästare!':'Cupen '+rounds.filter(Boolean).length+'/3';
   advice();menu();scores();
+  if(prize)$('details').textContent='Nytt i porslinsskåpet · '+outfits[course+1];
   panel.classList.add('finished');panel.classList.toggle('winner',won);$('medal').hidden=false;
   $('medal').textContent=won?'✦ Vunnen bana ✦':'Nytt försök?';
   if(photo&&margin===0)$('medal').textContent='Målfoto · Samma tid';
@@ -864,11 +1008,11 @@ function silk(p,neck){
    a-=len*Math.cos(angle);b+=len*Math.sin(angle);path.lineTo(a,b);rim.lineTo(a,b-2+Math.sin(i*.65+(reduced.matches?0:t*7))*1.6)
   }
   c.save();c.lineJoin='round';c.lineCap='round';
-  for(const [width,shade] of [[11,'#861d22'],[8,j?'#bd2521':'#e73527'],[2,'#ff8360']]){
+  for(const [width,shade] of [[11,outfit?'#33254a':'#861d22'],[8,glazes[outfit]||(j?'#bd2521':'#e73527')],[2,outfit?'#ffebc1':'#ff8360']]){
    c.lineWidth=width;c.strokeStyle=shade;c.stroke(width===2?rim:path)
   }
   c.restore();
-  for(let k=-1;k<=1;k++){c.beginPath();c.moveTo(a,b+3*k);c.lineTo(a-6,b+4*k);c.lineWidth=1.6;c.strokeStyle='#ac2120';c.stroke()}
+  for(let k=-1;k<=1;k++){c.beginPath();c.moveTo(a,b+3*k);c.lineTo(a-6,b+4*k);c.lineWidth=1.6;c.strokeStyle=glazes[outfit]||'#ac2120';c.stroke()}
  }
 }
 function spray(){
@@ -923,7 +1067,7 @@ function pose(dt){
  if(behind||x>rivalX())wasBehind=behind
 }
 function art(name,a,b,height,angle=0,anchor=.5){
- const image=pictures[name],w=height*image.width/image.height;
+ const image=name==='china'?porcelain[outfit]:pictures[name],w=height*image.width/image.height;
  c.save();c.translate(a,b);c.rotate(angle);
  c.drawImage(image,-w*anchor,-height/2,w,height);c.restore()
 }
@@ -1165,6 +1309,7 @@ function render(){
 }
 document.querySelectorAll('#cups button').forEach(b=>b.disabled=true);
 artwork.then(()=>{
+ paintSets();
  document.querySelectorAll('#cups button').forEach(b=>b.disabled=false);
  render();createLoop({update:tick,render}).start()
 }).catch(()=>{result.textContent='Bilderna kunde inte laddas. Ladda om sidan.'});

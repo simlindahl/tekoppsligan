@@ -147,5 +147,27 @@ with sync_playwright() as pw:
   x=6999;bot.pos=finish;bot.finish=15.96;t=16;y=330;
   update(1/60);return photo&&!champion&&!run
  }""")
+ p.tap('#home')
+ p.tap('#map')
+ p.locator('#atlas button').nth(1).tap()
+ p.tap('#action')
+ assert p.evaluate('course===1')
+ p.tap('#cabinet')
+ p.locator('#shelf button').nth(1).tap()
+ assert p.locator('#album img').count()>=1
+ p.tap('#action')
+ assert p.evaluate('outfit===1')
+ p.reload()
+ p.wait_for_function('porcelain.length===4')
+ assert p.evaluate('outfit===1')
+ p.evaluate("save('duelCup',[]);save('cup',[false,true,false])")
+ p.tap('#cabinet')
+ p.locator('#shelf button').nth(3).tap()
+ p.tap('#action')
+ assert p.evaluate('course===2&&outfit===1')
+ p.tap('#cabinet')
+ p.locator('#shelf button').nth(2).tap()
+ p.tap('#action')
+ assert p.evaluate('outfit===2')
  assert not errors,errors
  b.close()

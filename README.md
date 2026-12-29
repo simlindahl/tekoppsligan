@@ -59,3 +59,9 @@ Smillas tema och tre banvariationer delar en inspelning på 64 sekunder. Musiken
 Duell inleds med en 2,4 sekunder lång presentation. Hoppa över med knappen eller Enter. Tryck på banan eller mellanslag inom 180 ms efter start för en kort fartbonus. Kör igen och Kör om startar direkt. Klassisk behåller sin tidigare start.
 
 Vid täta dueller går de sista metrarna i slowmotion med oförändrade fysiksteg. Upp till 0,35 sekunders marginal ger ett målfoto vid Smillas målgång. Prispallen visas tillsammans med resultatet. Minskad rörelse stänger av panorering, slowmotion och segerdans.
+
+## Premium Labs XLV–XLVI
+
+Karta markerar nästa ovunna bana i valt läge. Alla banor går fortfarande att välja fritt. Porslinsskåpet samlar en medalj och ett matchande set per vunnen bana. Molnsundet ger Himmelsblå, Skedviken Havsglas och Valens afton Stjärnplommon. Tidigare segrar i båda lägena räknas. Färgvalen påverkar inte koppens fysik.
+
+Det senaste målfotot per bana sparas lokalt i webbläsaren tillsammans med valt set. Rensar du webbplatsdata försvinner samlingen.
