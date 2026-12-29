@@ -209,3 +209,23 @@ Kör tests/gouache.py med lokal speladress som argument. 1024 × 768, 108 prov p
 Samma sluttider i samtliga varianter. Spridningen motiverar ingen slutsats om högre bildfrekvens. Behåll full dekor vid start och minska den vid behov. Verifiera bildfrekvens och temperatur på fysisk platta separat. tests/minute.py provar dessutom 90 körningar med sladd och turbo.
 
 En generell mätare för bildintervall och återanvändbar knapprespons kan flyttas till PlayKit när fler spel behöver dem. Motiv, lätessignaler, vätskans rörelse och figurernas tajmning hör till Tekoppsligan.
+
+## Premium Labs LXXXV–XCIV · Sagolika upptåg
+
+Tekannan skapar en andra ström med sockerregn. I Kompis kan båda surfa på den och fånga bitar. Tolv små scener är fördelade på tre banor. Tre av fyra visas i ett vanligt lopp, med roterande start efter målgång. Rörelser och ljud svarar på hopp, landningar, turbo och närhet. Den delade studsen, virveldansen och räddningsvågen gäller bara i Kompis. Individuell Auto i pausmenyn ger mjukare inflygning och större landningsmarginal. Vanlig solo och tävling utan Auto behåller ordinarie fysik.
+
+Fotografen väljer en bild bland renderade spelögonblick och sparar den lokalt per bana. Skåla för att skicka en kaka, tryck på fikabrödet fyra gånger för ett kakras eller kittla första föraren i övre delen av vänster fikaplats. Befintliga pekytor och knappar används.
+
+### Försök
+
+Kör tests/upptag.py med adressen till en lokal spelserver i en ny webbläsarkontext. Sex kompispar per variant, samma startordning, tre banor och två styrprofiler. Prioritera alla tre gemensamma händelser och undvik att enbart maximera antalet studsar. Bevaka andel tid i teet och medeltid. tests/minute.py provar separat bästa solotid med sladd och turbo.
+
+| Profil | Skål / dans / räddning | Scener inkl. kanna | Kontakt | Medeltid |
+|---|---|---|---|---|
+| A Äventyr | 42 / 4 / 1 | 30 | 85,1 % | 62,72 s |
+| B Kompisar | 76 / 11 / 5 | 24 | 84,4 % | 62,47 s |
+| C Fart | 30 / 7 / 0 | 18 | 85,2 % | 62,64 s |
+| Blandning före finjustering | 45 / 5 / 1 | 24 | 84,8 % | 62,80 s |
+| Vald blandning | 44 / 7 / 13 | 24 | 84,8 % | 62,50 s |
+
+En separat spärr på fem sekunder för räddningen låter den bryta den längre pausen mellan studsar. En sekund efter ett trick är alltid fredad. Mätningarna är simuleringar. Upplevd spelglädje, begriplighet och kamerakomfort behöver bedömas i spel med barn.

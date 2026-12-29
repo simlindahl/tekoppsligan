@@ -35,7 +35,7 @@ with sync_playwright() as pw:
  def shot(n):
   if os.getenv('SHOTS'):p.screenshot(path='/tmp/tea'+str(n)+'.jpg')
  p.wait_for_function("document.querySelectorAll('#cups button:enabled').length===3")
- assert p.evaluate("Object.values(pictures).filter(i=>i.naturalWidth>0).length===24")
+ assert p.evaluate("Object.values(pictures).filter(i=>i.naturalWidth>0).length===25")
  p.wait_for_timeout(450)
  for i in [2,1,0]:
   p.locator('#chart button').nth(i).tap()

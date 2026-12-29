@@ -171,14 +171,16 @@ const Picnic=(()=>{
  const treats=[0,0],cheers=[-9,-9],jumps=[-9,-9];
  const age=()=>(performance.now()-party)/1000;
  function reset(){
-  treats.fill(0);cheers.fill(-9);jumps.fill(-9);
+  Playtime.picnic();treats.fill(0);cheers.fill(-9);jumps.fill(-9);
   $('friendSeat').hidden=!pair
  }
- function tap(i){
+ function tap(i,tickle=false){
   if(run||!panel.classList.contains('finished'))return;
   const now=age();
+  if(tickle){jumps[0]=now;audio.play(['chirp'+pilots[0],'pip']);return}
+  Playtime.touch(i,now);
   if(i===2){
-   cheers.fill(now);audio.play(['full']);musicPlayer.note('toast')
+   jumps.fill(now+.42);cheers.fill(now);audio.play(['full']);musicPlayer.note('toast')
   }else{
    treats[i]=(treats[i]+1)%4;jumps[i]=now;
    audio.play(['pop']);musicPlayer.note('pluck')
@@ -205,7 +207,7 @@ const Picnic=(()=>{
    const exit=reduced.matches?1:clamp((u-.1)/.7,0,1);
    c.save();c.translate(center,0);c.scale(dir,1);
    oval(c,0,211,85,11,'#8236214c');
-   c.save();c.translate((pair?65:116)*(1-exit),207-57*Math.sin(exit*Math.PI)-39*hop-10*Math.abs(Math.sin(u*[5,7,9,4][pilots[i]])));
+   c.save();c.translate((pair?65:116)*(1-exit),207-57*Math.sin(exit*Math.PI)-[42,22,54,30][pilots[i]]*hop-10*Math.abs(Math.sin(u*[5,7,9,4][pilots[i]])));
    c.rotate(.06*Math.sin(u*4+i));actor(c,pilots[i],157,u+i,t-jumps[i],0,hop>.8);c.restore();
    const bx=(pair?91:123)+toast*(pair?76:38);
    c.save();c.translate(bx,184-toast*42);c.rotate(.22*toast);
@@ -231,6 +233,7 @@ const Picnic=(()=>{
   const x=pair?420:465;
   oval(c,x,222,52,36,'#17615a','#ffce67');
   c.textAlign='center';c.fillStyle='#fff4c4';c.font='bold 40px Georgia';Gouache.stamp(c,1,x,223,56);
+  Playtime.table(c,t);
   if(toast>.35||t-cheers[0]<.3)glint(c,x,99,30)
  }
  return {reset,tap,paint}
