@@ -290,11 +290,32 @@ main button:not(.portrait,.island),#controls button,#tools button,#break button,
 .finished #summary #details{font-size:.92em}
 .finished #summary button:not(#tableau button){min-width:54px}
 @media(max-height:460px),(max-width:460px){.finished #tableau{width:min(94vmin,98%)}.finished{padding:.35em}.finished #medal,.finished #series{margin:.16em}}
+#book #journal{top:3%;right:2%;aspect-ratio:1;height:13%;font-size:min(6cqh,4cqw)!important;z-index:3}
+#book #scraps{display:grid;place-items:center;align-content:center;gap:4%;border:8px double #c58334;border-radius:4%;background:linear-gradient(90deg,#ffefd0,#fff7dd 48%,#edcb90 50%,#fff7dd 52%,#fff0c8)}
+#book #scraps[hidden]{display:none}
+#scraps h2{color:#8f3340;font-size:min(6cqh,4cqw);margin:0}
+#book #closeBook{top:3%;left:3%;height:13%;aspect-ratio:1}
+#book #turnBack,#book #turnPage{top:74%;height:14%;aspect-ratio:1}
+#turnBack{left:32%}#turnPage{right:32%}
+#stickers{display:flex;width:94%;justify-content:center;gap:1.5%;margin-bottom:9cqh}
+#book #stickers button{position:static;width:17%;aspect-ratio:.86;display:flex;flex-direction:column;justify-content:center;border-radius:14%;background:#fffcf1;gap:.12em}
+#stickers button:disabled{filter:grayscale(1);opacity:.43}
+#stickers span{font-size:min(8cqw,14cqh)}#stickers img{width:90%}
+#stickers b{font-size:min(1.7cqw,3cqh);color:#73391e}
+#book #modes{left:1%;width:68%;gap:3px}
+#book #modes button{min-width:44px;width:16%;font-size:min(4cqw,6cqh)!important}
+#contest{position:absolute;z-index:1;left:50%;top:16%;transform:translateX(-50%);background:#fff3ce;color:#8f2740;pointer-events:none;border:3px double #ce9325;border-radius:2em;padding:.2em .8em;font-weight:bold}
+#contest.danger{background:#aa3047;color:white;box-shadow:0 0 1em gold}
+#book #scraps{background:radial-gradient(ellipse at 50% 40%,#fff5ce00 52%,#b5762b44),linear-gradient(90deg,#ffefd0,#fff7dd 48%,#edcb90 50%,#fff7dd 52%,#fff0c8)}
+#book #stickers button:nth-child(odd){rotate:-4deg}
+#book #stickers button:nth-child(even){rotate:3deg}
+#book #stickers img{height:65%;object-fit:contain}
 </style>
 <main><canvas id=left data-action=up1 width=1120 height=630></canvas><canvas id=right data-action=up2 hidden></canvas><div id=wide><canvas></canvas></div><div hidden id=bond></div>
 <div hidden id=hands><button aria-label="Spelare ett redo"><span>☝</span></button><button aria-label="Spelare två redo"><span>☝</span></button></div><button hidden id=back aria-label="Paus"></button><div hidden id=controls><div><button data-action=slide1 id=slide aria-label="Sladda">Sladda</button><button data-action=rush1 id=rush aria-label="Turbo">Turbo 0/3</button></div><div class=second><button data-action=slide2 id=slide2 aria-label="Sladda">Sladda</button><button data-action=rush2 id=rush2 aria-label="Turbo">Turbo 0/3</button></div></div>
-<button hidden id=skip aria-label="Hoppa över">»</button><div id=book hidden>
- <div id=house>
+<button hidden id=skip aria-label="Hoppa över">»</button><div id=contest hidden></div><div id=book hidden>
+ <div id=scraps hidden><button id=closeBook aria-label="Tillbaka">↶</button><h2 id=leafTitle></h2><div id=stickers></div><button id=turnBack aria-label="Föregående sida">‹</button><button id=turnPage aria-label="Nästa sida">›</button></div>
+ <div id=house><button id=journal aria-label="Smillas samlarbok">📖</button>
   <button id=gear aria-label="Inställningar">⚙︎</button>
   <div id=seats></div>
   <div id=prizes></div>
@@ -303,7 +324,7 @@ main button:not(.portrait,.island),#controls button,#tools button,#break button,
  <div id=sea hidden><div id=panorama></div><canvas id=life width=1200 height=675 aria-hidden=true></canvas>
   <button id=returnHome aria-label="Tillbaka">↶</button>
   <div id=destinations></div><div id=travelers></div>
-  <div id=modes hidden><button>⚔<b>Kamp</b></button><button>♥<b>Kompis</b></button><button>⚑<b>Klassisk</b></button></div>
+  <div id=modes hidden><button>⚔<b>Kamp</b></button><button>♥<b>Kompis</b></button><button>⚑<b>Klassisk</b></button><button>🍓<b>Bär</b></button><button>🎈<b>Ballong</b></button><button>🥚<b>Ägg</b></button></div>
   <button id=sail class=play aria-label="Starta loppet"></button>
  </div>
 </div>
@@ -331,6 +352,7 @@ main button:not(.portrait,.island),#controls button,#tools button,#break button,
 <div id=break hidden><div><h2>En liten tepaus</h2><p id=assist><button id=assist1></button><button id=assist2></button></p><div id=extras hidden><button id=hand0 aria-label="Flytta vänster knappar">↕ 1</button><button id=wind>≈ Medvind</button><button id=cam>◫ Kamera</button><button id=hand1 aria-label="Flytta höger knappar">2 ↕</button></div><div id=autoHint>Tryck ⚡ för turbo · håll för bus · ↝ skyddar</div>
 <button id=resume aria-label="Fortsätt">▶</button><button id=restart aria-label="Kör om">↻</button><button id=exit aria-label="Banor">🏝</button>
 <p><button id=sound></button><button id=pauseMusic></button></p></div></div></main>
+<script src="adventure.js"></script>
 <script src="story.js"></script>
 <script>
 // Expand the world around the design rectangle, preserving its aspect ratio.
@@ -668,7 +690,7 @@ const partners=()=>pair&&styleId===1;
 const playful=()=>pair&&styleId!==2;
 const tints=['#af3447','#087477'];
 const sweets=['☁','❄','♨'];
-const bestKey=()=> (playful()?'party-':'long-')+(pair?(advanced?'pairBest':'pairClassicBest'):(advanced?'duelBest':'best'));
+const bestKey=()=> 'adventure-'+(playful()?'party-':'long-')+(pair?(advanced?'pairBest':'pairClassicBest'):(advanced?'duelBest':'best'));
 const cupKey=()=>pair?(advanced?'pairCup':'pairClassicCup'):(advanced?'duelCup':'cup');
 const modeName=()=>advanced?'Äventyr':'Klassisk';
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('ligan2'+key))??fallback}catch{return fallback}};
@@ -682,7 +704,7 @@ function choose(i){
  course=i;result.textContent=pair?'Håll på din sida för att stiga · 1  W / D / X　 2  ↑ / ← / →':advanced?'Turkos väg ger fart. Samla socker i teet. Undvik röda ringar.':'Följ teet och samla socker till turbon.';
  panel.classList.remove('finished');$('medal').hidden=true;scores();
 }
-const tea=a=>330+105*Math.sin(a/(370-course*38))+52*Math.sin(a/155+course)+course*16*Math.sin(a/103),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const tea=a=>Adventure.height(a,330+105*Math.sin(a/(370-course*38))+52*Math.sin(a/155+course)+course*16*Math.sin(a/103)),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const extend=groups=>groups.map(group=>Array.from({length:5},(_,i)=>group.map(a=>a+6600*i)).flat().filter(a=>a<34600));
 const junctions=extend([[850,3110,5120],[890,2850,4660],[790,2460,3980]]);
 const target=()=>[96,92,88][course];
@@ -1045,8 +1067,9 @@ function together(d,actions){
   q.slip[i]=playful()&&active&&behind>42&&behind<250&&Math.abs(a.y-b.y)<85&&a.riding&&b.riding?25:0
  }
  if(!active)return;
+ Adventure.play(d,actions,a,b);
  if(a.riding&&b.riding&&Math.floor(a.t*2)!==Math.floor((a.t-d)*2))musicPlayer.note('duet');
- if(!playful())return;
+ if(!playful()||styleId>=3)return;
  if(!partners()&&a.t>1&&q.lock<=0&&dist<55&&Math.abs(a.y-b.y)<58&&
     (dist>5||Math.abs(a.y-b.y)>6)){
   const dir=a.y<b.y?-1:a.y>b.y?1:Math.sign(gap);
@@ -1103,14 +1126,14 @@ function layout(){
  lanes.forEach(lane=>lane.resize(run&&pair?width/2:width,height))
 }
 function menu(){
- slowTicks=0;$('wide').classList.remove('live');
+ $('contest').hidden=true;slowTicks=0;$('wide').classList.remove('live');
  run=false;paused=false;countdown=0;connect();
  musicPlayer.select(0);audio.breeze(0);audio.dry();panel.hidden=false;
  lanes=[makeLane(1,outfit)];layout()
 }
 function pause(value){
  if(!run||paused===value)return;
- paused=value;musicPlayer.mix();audio.breeze(0);audio.dry();
+ $('contest').hidden=value||Adventure.mode()<3;paused=value;musicPlayer.mix();audio.breeze(0);audio.dry();
  lanes.forEach(l=>l.cancel());
  $('break').hidden=!paused;connect();
  if(paused)$('resume').focus();else document.activeElement?.blur()
@@ -1119,6 +1142,7 @@ window.onblur=()=>pause(true);
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)pause(true)});
 window.onkeydown=e=>{
  if(!run){
+  if(e.code==='Escape'&&!$('scraps').hidden){$('closeBook').click();return}
   if(e.code==='Escape'){if(!$('room').hidden)closeRoom();else if(!$('guide').hidden)help(false);else if(!$('book').hidden||!panel.classList.contains('finished'))showBook(false);else showBook(true)}
   return
  }
@@ -1138,8 +1162,8 @@ function begin(i,quick){
  audio.dry();
  $('book').hidden=true;
  Story.secret=Story.round++%5;
- resetMatch(pair&&!quick);options();scores();
- $('autoHint').textContent=partners()?'♥ Surfa och hoppa ihop · samla varsin kakhalva':styleId===2?'Auto sköter sladd och turbo':'Tryck ⚡ för turbo · håll för bus · ↝ skyddar';
+ resetMatch(pair&&!quick);Adventure.begin();options();scores();
+ $('autoHint').textContent=styleId>=3&&pair?['🍓 Flest bär vinner','Håll ⚡ för att sikta · ↝ skyddar','🥚 Följ varandra mjukt'][styleId-3]:partners()?'♥ Surfa och hoppa ihop · samla varsin kakhalva':styleId===2?'Auto sköter sladd och turbo':'Tryck ⚡ för turbo · håll för bus · ↝ skyddar';
  m=i;run=true;paused=false;party=0;usedAssist=playful()&&(windHelp||partners());
  panel.hidden=true;panel.classList.remove('finished');$('medal').hidden=true;
  document.activeElement?.blur();audio.unlock();
@@ -1191,25 +1215,29 @@ $('toast').onclick=()=>Picnic.tap(2);
 function podium(){Picnic.paint()}
 function finishRace(){
  const [a,b]=lanes,times=lanes.map(l=>l.time);
- const delta=pair?Math.round(a.time*1000)-Math.round(b.time*1000):0;
+ const contest=Adventure.result();
+ const delta=contest?contest.delta:pair?Math.round(a.time*1000)-Math.round(b.time*1000):0;
  $('series').hidden=!pair;
- const team=partners(),gold=team&&match.pieces.every(Boolean)&&match.bursts>0;
+ const team=partners()||Adventure.mode()===5,gold=Adventure.mode()===5?match.shell===3:team&&match.pieces.every(Boolean)&&match.bursts>0;
+ if(gold)Adventure.find(3,3);
+ Adventure.saveFinds();
  if(team){
   $('series').textContent='♥ '+match.bursts+' ⚡　'+match.pieces.filter(Boolean).length+'/2 ◉';
-  const medals=read('friends',[]);medals[course]=Math.max(medals[course]||0,gold?3:match.bursts?2:1);save('friends',medals)
+  const key=contest?'eggs':'friends',medals=read(key,[]);medals[course]=Math.max(medals[course]||0,contest?match.shell:gold?3:match.bursts?2:1);save(key,medals)
  }else if(pair){if(complete())newSeries();scoreRound(delta)}
+ if(contest)$('series').textContent=contest.text+(team?'':'　'+wins.join(' – '));
  $('again').classList.toggle('duo',pair);
  $('again').textContent=pair?'↻　↻':'↻';
- const photo=pair&&!team&&Math.abs(delta)<=350;
- const fastest=Math.min(...times),won=pair||fastest<=target();
- const title=team?(gold?'★ ★ ★ Kompisguld':match.bursts?'★ ★ Kompissilver':'★ Kompisbrons'):pair?(delta===0?'Oavgjort!':'Spelare '+(delta<0?1:2)+' vann!'):won?'Guld!':'I mål!';
+ const photo=pair&&!team&&!contest&&Math.abs(delta)<=350;
+ const fastest=Math.min(...times),won=Adventure.mode()===5?match.shell>0:pair||fastest<=target();
+ const title=Adventure.mode()===5?(won?'Tillsammans i mål!':'Försök igen!'):team?(gold?'★ ★ ★ Kompisguld':match.bursts?'★ ★ Kompissilver':'★ Kompisbrons'):pair?(delta===0?'Oavgjort!':'Spelare '+(delta<0?1:2)+' vann!'):won?'Guld!':'I mål!';
  const fresh=!best[m]||fastest<best[m];
- if(fresh&&!usedAssist){best[m]=fastest;save(bestKey()+course,best)}
- const prize=!team&&won&&!earned(course+1);
+ if(!contest&&fresh&&!usedAssist){best[m]=fastest;save(bestKey()+course,best)}
+ const prize=!contest&&!team&&won&&!earned(course+1);
  const rounds=read(cupKey(),[]);
- if(won&&!team){rounds[course]=true;save(cupKey(),rounds)}
+ if(won&&!team&&!contest){rounds[course]=true;save(cupKey(),rounds)}
  render();
- awards=lanes.map((l,i)=>({time:l.time,id:i+1,skin:l.skin,first:team|| (pair?(i?delta>=0:delta<=0):won),diploma:l.diploma()}));
+ awards=lanes.map((l,i)=>({time:l.time,id:i+1,skin:l.skin,first:team?won:(pair?(i?delta>=0:delta<=0):won),diploma:l.diploma()}));
  if(photo){
   lanes.forEach(({canvas},i)=>{
    const w=Math.min(canvas.width*.49,canvas.height*150/232),h=w*232/150;
@@ -1221,7 +1249,7 @@ function finishRace(){
  menu();scores();
  panel.classList.add('finished');panel.classList.toggle('winner',won);
  $('medal').hidden=false;
- $('medal').textContent=(photo?'Målfoto · ':'')+title+(delta&&!team?' · '+seconds(Math.abs(delta)/1000):'');
+ $('medal').textContent=(photo?'Målfoto · ':'')+title+(delta&&!team&&!contest?' · '+seconds(Math.abs(delta)/1000):'');
  result.textContent=pair?'1 · '+seconds(a.time)+'　✦　2 · '+seconds(b.time):tracks[course]+' · '+seconds(a.time)+(fresh?' · Rekord!':'');
  $('details').textContent=prize?'Ny medalj · '+tracks[course]:pair?(usedAssist?'Auto · inget rekord sparas':'Samma kopp · '+tracks[course]):a.stats();
  if(pair)$('details').textContent=awards.map((a,i)=>(i+1)+' · '+a.diploma).join('　•　')+(usedAssist&&!team?' · Utan tidsrekord':'');
@@ -1238,7 +1266,7 @@ mountLandscape(root,(w,h)=>{width=w;height=h;layout()});
 // Each lane owns its own simulation, camera and animation state.
 function makeLane(id,outfit){
  // Best distance at 3600 fixed steps among the recorded steering policies.
- const finish=(advanced?[32905,32530,32534.9]:[33564.3,32736.1,32262.3])[course];
+ const finish=(advanced?[33063.13,32718.1,32297.7]:[33284.1,33011.1,32675.1])[course];
  const place=()=>({pan:id===1?-.65:.65,gain:.73});
  function cue(events,position){audio.play(events,pair?place:position)}
  const canvas=$(id===1?'left':'right');let c=canvas.getContext('2d');
@@ -1264,14 +1292,14 @@ function makeLane(id,outfit){
    if(curse===0)v=-420;
    cue([['boing','gust','splash'][curse]])
   }
-  if(!playful()||partners()||assisted[id-1]){
+  if(!playful()||partners()||styleId===3||styleId===5||assisted[id-1]){
    if(actions.pressed.has(key))turbo();
    return
   }
   if(actions.pressed.has(key)){holdRush=d;sent=false}
   else if(actions.held.has(key)&&holdRush)holdRush+=d;
   if(holdRush>=.42&&!sent&&stock>=3&&!lanes[2-id].done){
-   stock-=3;sent=true;lanes[2-id].receive(gift);say(sweets[gift]+' ➜');gift=(gift+1)%3;cue(['lift'])
+   stock-=3;sent=true;if(styleId===4)match.shot[2-id]=1.05;else lanes[2-id].receive(gift);say(sweets[gift]+' ➜');gift=(gift+1)%3;cue(['lift'])
   }
   if(actions.released.has(key)&&holdRush){if(!sent)turbo();holdRush=0}
  }
@@ -1282,6 +1310,17 @@ function makeLane(id,outfit){
   c.restore()
  }
  function extras(){
+  surfTrail(c,t,level,screenY(y),reduced.matches);
+  if(Adventure.mode()===4){
+   c.save();c.textAlign='center';c.font='37px system-ui';
+   for(let j=0;j<match.balloons[id-1];j++)c.fillText('🎈',134-j*23,screenY(y)-90+j*9);
+   if(match.shot[id-1]>0)c.fillText('➤',210+match.shot[id-1]*164,screenY(y)-100);
+   c.restore()
+  }
+  if(Adventure.mode()===5&&!match.linked){
+   c.save();c.textAlign='center';c.font='40px system-ui';
+   c.fillText(match.shell?'🥚':'🍳',142,screenY(y)-78);c.restore()
+  }
   if(!pair)return;
   if(partners()){
    if(match.wave&&!reduced.matches){
@@ -1371,8 +1410,11 @@ function forkAt(a){
  return 0
 }
 function high(a){
- const mid=forkAt(a);
- return mid?tea(a)-169*Math.cos((a-mid)*Math.PI/820)**2:tea(a)
+ const mid=forkAt(a),base=tea(a);
+ if(!mid)return base;
+ const dive=course===2&&mid>8000&&mid<22000;
+ const delta=dive?Math.min(151,552-base):-Math.min(169,base-110);
+ return base+delta*Math.cos((a-mid)*Math.PI/820)**2
 }
 function pathY(a){
  const base=tea(a);
@@ -1388,7 +1430,10 @@ function cross(r,from,to,height,d){
  for(const mid of junctions[course]){
   if(from<mid&&to>=mid&&Math.abs(height-high(mid))<58){
    r.bonuses++;r.power=Math.max(.96,r.power);
-   say('Medvind på höjd!');cue(['lift'])
+   say('Medvind!');cue(['lift']);
+   if((mid>8100&&mid<17000)||(match.secret&&mid>19200&&mid<25400)){
+    hideout=3;Adventure.find(2,course);cue(['full'])
+   }
   }
  }
  for(const a of obstacles[course]){
@@ -1455,6 +1500,40 @@ function wobble(r){
  for(let i=0;i<5;i++)sparkle(Math.cos(age*9+i*1.257)*42,-108+Math.sin(age*9+i*1.257)*9,8*k,'#ffd144')
 }
 function say(s){toast=s;ttl=1}
+ let streak=0,peak=0,away=0,level=0,object=0,hitAt=-5,lastToy=-1,hideout=0;
+ const spots=Adventure.stages[course],materials=Adventure.toys[course];
+ function explore(d,previous){
+  if(near()&&!flip){streak+=d;away=0}
+  else if((away+=d)>Adventure.grace)streak=Math.max(0,streak-d*(Adventure.grace?2:1000));
+  peak=Math.max(peak,streak);
+  const next=Math.floor(streak/2);
+  if(next>level){
+   cue(['full']);if(next>=3)musicPlayer.note(next===3?'land':'burst');
+   if(next>=5){boost=Math.max(boost,2.1);streak=0;say('★ Regnbågsturbo!')}
+  }
+  level=Math.floor(streak/2);
+  if(x>=spots[object]){
+   const k=materials[object++];
+   if(near()&&!flip){
+    lastToy=k;hitAt=t;cue([['boing','crunch','pop','lift','gust'][k]]);
+    if(k===0)v=-310;
+    if(k===1){stock=Math.min(6,stock+1);v+=72}
+    if(k===2)v=-Math.max(145,Math.abs(v)*.72);
+    if(k===3){v*=.35;boost=Math.max(boost,.68)}
+    if(k===4){v=-375;boost=Math.max(boost,.45)}
+   }
+  }
+  if(Adventure.mode()===3){
+   const n=Math.round((x-640)/640),a=640+n*640;
+   if(previous<a&&x>=a&&Math.abs(y-tea(a)+[0,85,-50][n%3])<60){
+    match.berries[id-1]++;cue(['pop']);Adventure.status()
+   }
+  }
+  if(previous<1500&&x>=1500)Adventure.find(0,0);
+  if(previous<4300&&x>=4300)Adventure.find(0,1);
+  if(course===2&&previous<15800&&x>=15800)Adventure.find(0,2);
+  if(hideout>0)hideout-=d
+ }
 function trackRace(d,previousX){
  if(near())surf+=d;
  longest=Math.max(longest,chain);
@@ -1525,7 +1604,7 @@ function startingGrid(){
  dot(W/2,172,46,id===1?'#a33243':'#14666b');
  label(waiting()?(match.ready[id-1]?'✓':'☝'):countdown>1.8?'✦':String(Math.ceil(countdown/.6)),W/2,193,58,'#fff8df');
  badge(W/2-240,460,480,50);
- label(pair?(partners()?'☝ + ☝  ➜  ♥  ⚡':styleId===2?'☝ ↑      ↝      ⚡':'☝ ⚡    ➜    ☁    ➜    ↝'):'Tryck vid Kör! för perfekt start',W/2,494,26);
+ label(pair&&styleId>=3?['🍓 + 🍓 ➜ ★','⚡ ➜ 🎈   ↝','☝ + ☝ ➜ 🥚'][styleId-3]:pair?(partners()?'☝ + ☝  ➜  ♥  ⚡':styleId===2?'☝ ↑      ↝      ⚡':'☝ ⚡    ➜    ☁    ➜    ↝'):'Tryck vid Kör! för perfekt start',W/2,494,26);
  c.restore()
 }
 function release(){
@@ -1587,16 +1666,16 @@ function update(d){
  if(previousX<Story.marks[course]&&x>=Story.marks[course])musicPlayer.note(['pour','spoon','stars'][course]);
  if(flip>.618&&flip<.64)musicPlayer.note('flute');
  if(!near())airtime+=d;
- trackRace(d,previousX);surfFeedback(d);pose(d);
+ explore(d,previousX);trackRace(d,previousX);surfFeedback(d);pose(d);
  lap++;
  points.unshift([x,y,boost>0,sliding]);points.length=Math.min(24,points.length);
  slide.textContent=charge>=.55?'↻ ✦':drift&&!sliding?'↓':'↝';
  slide.style.setProperty('--fill',Math.min(100,100*charge/.55)+'%');
  rush.textContent=boost>.6?'⚡ …':stock>=3?'⚡⚡':'⚡ '+'●'.repeat(stock)+'○'.repeat(3-stock);rush.classList.toggle('ready',stock>=3&&boost<=.6);
- if(playful()&&!partners()&&stock>=3&&!assisted[id-1])rush.textContent='⚡ · '+sweets[gift];
- if(pending)slide.textContent='◆ ↝';
- if(holdRush&&stock>=3&&!sent)rush.textContent=sweets[gift]+' '+('●'.repeat(Math.min(3,Math.floor(holdRush*7))));
- slide.classList.toggle('shield',!!pending);
+ if(playful()&&[0,4].includes(styleId)&&stock>=3&&!assisted[id-1])rush.textContent='⚡ · '+(styleId===4?'🎈':sweets[gift]);
+ if(pending||match.shot[id-1]>0)slide.textContent='◆ ↝';
+ if(holdRush&&stock>=3&&!sent)rush.textContent=(styleId===4?'🎈':sweets[gift])+' '+('●'.repeat(Math.min(3,Math.floor(holdRush*7))));
+ slide.classList.toggle('shield',!!pending||match.shot[id-1]>0);
  if(x>=finish*.78)musicPlayer.accelerate();
 
  }
@@ -1882,12 +1961,17 @@ function ribbon(){
    c.save();c.transform(1,slope,0,1,i,b);
    c.globalAlpha=.91;
    c.drawImage(img,Math.min(f,.987)*img.width,0,img.width*.0125,img.height,0,-13,12.5,61);
-   c.globalAlpha=.21;
+   c.globalAlpha=Adventure.weather===4 ? .4 : .21;
 
    c.scale(1,-1);c.drawImage(sky,(.46+.33*Math.sin(u*.0017+t*.27))*sky.width,0,3,sky.height,0,-38,12.5,31);
    c.restore()
  }
  Story.liquid(c,W,x,t,course,dx=>screenY(tea(x+dx)),riding,reduced.matches);
+ if(Adventure.weather===4){
+  c.save();c.strokeStyle='#9ffdfb';c.lineWidth=5;c.beginPath();
+  for(let a=-32;a<W*1.2;a+=13)c.lineTo(a,screenY(tea(x+a-210))+2);
+  c.stroke();c.restore()
+ }
  // Honey swirls travel with the tea, independently of the camera.
  const flow=reduced.matches?0:t;
  for(let i=0;i<W/160+1;i++){
@@ -1924,11 +2008,18 @@ function cup(a,b){
  c.save();c.translate(a,screenY(b));
  wobble(player);
  if(!reduced.matches){
+  const toyAge=t-hitAt;
+  if(toyAge<.45&&lastToy===4)c.rotate(Math.PI*2*toyAge/.45);
+  if(toyAge<.38&&lastToy===2)c.scale(1+Math.sin(toyAge*16)*.14,1-Math.sin(toyAge*16)*.18);
   const u=flip?1-flip/.64:0;
   const spin=2*Math.PI*(u-Math.sin(u*2*Math.PI)*.085);
   c.translate(0,-37);c.rotate(spin+puppet.pitch.angle);c.translate(0,37)
  }
  smilla();
+ if(Adventure.weather===1&&!reduced.matches)for(let i=0;i<5;i++){
+  const k=(t*2.8+.618*i)%1;
+  dot((i-2)*16*(1+k),-16-26*Math.sin(k*Math.PI),3*(1-k),'#ecffff')
+ }
  c.restore()
 }
 function badge(a,b,w,h){
@@ -1983,11 +2074,28 @@ function render(other){
    const [a,b]=points[i],px=139+a-x,py=screenY(b)+Math.sin(i*12)*13;
    sparkle(px,py,9-i*.3,charge?'#c2fffc':i%2?'#ffcd42':'white')
  }
+ playground(c,W,x,t,course,dx=>screenY(tea(x+dx)),streak,hitAt,lastToy,hideout,reduced.matches);
  spray();foam();
  const lift=other?Math.max(0,1-Math.abs(match.gap)/110)*Math.max(0,65-Math.abs(other.state().y-y)*.36):0;
  const side=other?(Math.abs(y-other.state().y)<1?(id===1?-1:1):Math.sign(y-other.state().y)):0;
  c.save();c.translate(0,lift*side);extras();cup(210,y);if(other)marker();c.restore();
- if(other)other.guest(c,Math.abs(match.gap),-lift*side);
+ if(other){
+  other.guest(c,Math.abs(match.gap),-lift*side);
+  if(Adventure.mode()===5){
+   const dx=Math.abs(match.gap),ay=screenY(y)+lift*side,by=screenY(other.state().y)-lift*side;
+   const ex=210+dx/2+Math.max(0,86-dx*.5),ey=(ay+by)/2;
+   c.save();c.strokeStyle=match.risk>.1?'#bd334c':'#fff4c4';c.lineWidth=5;
+   c.beginPath();c.moveTo(223,ay);c.lineTo(ex,ey);c.lineTo(223+dx,by);c.stroke();
+   Story.oval(c,ex,ey,24,30,match.shell?'#fff5ce':'#f9b537','#99502a');
+   if(match.shell<3){
+    c.strokeStyle='#7d4031';c.lineWidth=3;c.beginPath();c.moveTo(ex,ey-29);c.lineTo(ex-6,ey-12);
+    c.lineTo(ex+6,ey-6);c.lineTo(ex-9,ey+8);
+    if(match.shell<2)c.lineTo(ex+5,ey+29);
+    c.stroke()
+   }
+   c.restore()
+  }
+ }
  if(!reduced.matches && near() && charge>0){
    const b=screenY(pathY(x));
    c.beginPath();c.moveTo(222,b+12);c.quadraticCurveTo(249,b-15-charge*46,270,b+12);
@@ -2008,6 +2116,7 @@ function render(other){
   }
  }
  depth(true);
+ c.save();c.setTransform(res,0,0,res,0,0);weatherPass(c,W,H,t,reduced.matches);c.restore();
  if(other){
   c.setTransform(res,0,0,res,0,0);c.save();c.textAlign='center';
   for(let i=0;i<2;i++){
@@ -2036,7 +2145,7 @@ function render(other){
 return {render,resize,step,cancel,say,canvas,skin:outfit,panorama,guest,bump,share,receive,diploma,get remaining(){return finish-x},
  get done(){return player.finish<Infinity},get time(){return player.finish},
  stats:()=>tricks+' trick · '+sugar+' socker · '+boosts+' turbo',
- state:()=>({pending,curse,untilCurse,riding,rideTime,x,y,t,held,drift,stock,charge,boost,tricks,boosts,sugar,flip,gate,bonuses:player.bonuses,near:near(),tea:tea(x+70),high:high(x+70),v,land,elapsed:puppet.elapsed})
+ state:()=>({level,streak,peak,hideout,pending,curse,untilCurse,riding,rideTime,x,y,t,held,drift,stock,charge,boost,tricks,boosts,sugar,flip,gate,bonuses:player.bonuses,near:near(),tea:tea(x+70),high:high(x+70),v,land,elapsed:puppet.elapsed})
 }
 }
 const ocean=$('life'),seaCtx=ocean.getContext('2d');
@@ -2147,6 +2256,7 @@ function join(value){
  portraits[1].parentNode.setAttribute('aria-label',pair?'Byt figur · '+names[pilots[1]]:'Lägg till Kotte')
 }
 function setupBook(){
+ Adventure.mount();
 
  for(let id=0;id<2;id++){
   const seat=document.createElement('div');seat.className='seat';$('seats').append(seat);
@@ -2174,12 +2284,13 @@ function destination(i){
  course=i;scores();
  const [left,top]=[[18,65],[49,79],[75,59]][i];
  Object.assign($('travelers').style,{left:left+'%',top:top+'%'});
- const cleared=read(partners()?'friends':cupKey(),[]);
+ const cleared=read(Adventure.mode()===5?'eggs':partners()?'friends':cupKey(),[]);
  Array.from($('destinations').children).forEach((b,j)=>{
   b.setAttribute('aria-pressed',String(i===j));b.firstChild.textContent=cleared[j]?'★':''
  })
 }
 function showBook(map){
+ $('scraps').hidden=true;
  closeRoom();$('guide').hidden=true;$('lobby').hidden=false;
  panel.classList.remove('finished');panel.hidden=true;
  $('book').hidden=false;$('house').hidden=map;$('sea').hidden=!map;
