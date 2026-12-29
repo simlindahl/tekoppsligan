@@ -1,5 +1,21 @@
 # Tekoppsligan · Smillas skärgårdscup
 
+## Premium Labs LIII–LVIII · Syskonkampen
+
+Tryck på plus i skåpet. Välj ett av tre lägen längst ned till vänster på kartan. Vid start och revansch trycker båda på varsin hand (W och uppåtpil med tangentbord). Håll på din halva för att stiga även när kameran visar ett gemensamt landskap. Varje finger hör till den kontroll där det först landade.
+
+- **Kamp**. Tryck kort på blixten för turbo. Håll i 0,42 s med minst tre sockerbitar för att skicka en marshmallow, isbit eller tepåse. De får koppen att studsa, glida eller bromsa. Tryck på sladd under förvarningen för att parera. Turas om att ligga i varandras svall. Vid närkontakt kan ni knuffas.
+- **Kompis**. Surfa samtidigt i sammanlagt 2,5 s för gemensam turbo. Tryck för att stiga inom 0,24 s från varandra för en våg. Samla varsin kakhalva. Gemensam turbo ger silver och båda halvorna tillsammans med turbon ger guld. Kompisrekord sparas som medaljer per bana.
+- **Klassisk**. Tävla utan knuffar, bus, medvind och draghjälp. Tidigare rekord gäller här. Kamp har en separat rekordlista.
+
+I pausmenyn kan ni välja fast delad vy, flytta knapparna högre per spelare eller aktivera automatisk sladd och turbo. Frivillig medvind ger den som ligger efter bredare surfzon, större räckvidd för socker och upp till 28 extra längdenheter per sekund. Auto och medvind ger inga tidsrekord.
+
+### Jämförelser
+
+Kör `python tests/together.py http://localhost:8123` med Playwright och en server för game. Första tabellen visar styrfel, bana, kameraval (0 delad, 2 enkel gräns, 1 två gränser), maximal medvind, antal byten, sekunder i gemensam vy och måltider. På Valens afton med styrfel 34 minskade bytena från 14 till 2. Vid styrfel 87 minskade tidsskillnaden på de tre banorna med 10,48–10,79 s vid maximal medvind. Måltiderna för ledaren var oförändrade i dessa försök.
+
+Andra tabellen jämför tidigare, valda och extra stora knappar. 99 punkter per knapp, fyra knappar och fem skärmstorlekar. Antal missar, antal försök och mellanrum i CSS-pixlar. Extra stora knappar möttes på minsta skärmen. Den valda storleken gav 181 missar mot tidigare 619. Detta är geometriska tester och simulerade lopp. Spelglädje och faktisk räckvidd behöver bedömas vid spel med barn.
+
 ## Premium Labs L · Levande skärgård
 
 Tryck på plus för att spela två och minus för att spela själv. Byt förare med de gröna pilarna vid huvudet eller tryck på figuren. De ljusa pilarna vid fatet byter kopp. Varje spelare får kombinera Smilla, Kotte, Vippa och Tagg med Jordgubb, Segelbris, Ekollon och Månskära. Alla 16 kombinationer finns från början och sparas per plats. Valet påverkar inte körfysiken.

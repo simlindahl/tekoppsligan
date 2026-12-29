@@ -8,6 +8,10 @@ with sync_playwright() as pw:
  p.goto(sys.argv[1])
  p.wait_for_selector('#travel')
  assert p.evaluate('!pair')
+ def ready():
+  p.locator('#hands button').first.tap()
+  assert p.evaluate("waiting()&&lanes.every(l=>l.state().x===0)")
+  p.locator('#hands button').last.tap()
  p.tap('.join');assert p.evaluate('pair')
  for index in range(1,5):
   p.locator('.facepick.forward').first.tap()
@@ -47,7 +51,7 @@ with sync_playwright() as pw:
  assert p.evaluate('pair')
  p.locator('#cups button').first.tap()
  assert p.evaluate('countdown>0&&lanes.every(l=>l.state().x===0)')
- p.tap('#skip')
+ ready();p.tap('#skip')
  p.keyboard.down('w');p.keyboard.down('ArrowUp')
  p.wait_for_function('lanes.every(l=>l.state().held)')
  p.keyboard.up('w')
@@ -82,14 +86,14 @@ with sync_playwright() as pw:
  for w,h in [(390,844),(1024,768),(1280,800),(1366,768),(844,390)]:
   p.set_viewport_size(dict(width=w,height=h))
   p.tap('#sail')
-  p.tap('#skip')
+  ready();p.tap('#skip')
   p.wait_for_function("()=>Math.abs(document.getElementById('left').getBoundingClientRect().width-(innerWidth>innerHeight?innerWidth/2:innerWidth))<2")
   assert p.evaluate("()=>['slide','slide2','rush','rush2'].every(id=>Math.min($(id).offsetHeight,$(id).offsetWidth)>=44)")
   shot(w)
   p.tap('#back');p.tap('#exit')
  # Reproducible identical inputs, different policies, and the same race solo.
  trials=p.evaluate("""async()=>{
-  quiet=true;preferences();
+  quiet=true;preferences();styleId=2;
   const results=[];
   function race(a,b){
    pair=b!==null;begin(m,true);
@@ -160,11 +164,11 @@ with sync_playwright() as pw:
  p.tap('#back');p.tap('#exit')
  p.tap('#returnHome');p.tap('#gear');p.tap('#kind');p.tap('#settingsBack')
  p.tap('.join');p.tap('#travel');p.tap('#sail')
- p.wait_for_function('countdown===0')
+ ready();p.wait_for_function('countdown===0')
  assert p.evaluate("lanes.length===2&&musicPlayer.state()[0]===course+1")
  p.tap('#back');p.tap('#exit')
  p.tap('#sail')
- p.tap('#skip');p.tap('#back');p.tap('#assist2')
+ ready();p.tap('#skip');p.tap('#back');p.tap('#assist2')
  assert p.evaluate('!assisted[0]&&assisted[1]')
  p.tap('#resume')
  assert p.evaluate("""()=>{
@@ -185,5 +189,35 @@ with sync_playwright() as pw:
   if(wins.join()!=='1,1'||complete())return false;
   scoreRound(-1);return complete()&&wins.join()==='2,1'
  }""")
+ p.reload()
+ p.wait_for_selector('#travel')
+ outcomes=p.evaluate("""()=>{
+  pair=true;quiet=true;preferences();
+  const key=(code,on)=>window.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code}))
+  const steer=()=>{
+   for(let i=0;i<2;i++){
+    const s=lanes[i].state(),down=s.y+s.v*.23>s.tea;
+    if(down!==s.held)key(i?'ArrowUp':'KeyW',down)
+   }
+   tick(1/60)
+  };
+  let report=[];
+  for(course=0;course<3;course++){
+   styleId=0;begin(0,true);
+   for(let f=0;f<3500&&lanes[0].state().stock<3;f++)steer();
+   key('KeyX',true);for(let n=0;n<28;n++)steer();key('KeyX',false);steer();
+   const item=lanes[1].state().pending?.kind;
+   key('ArrowLeft',true);steer();key('ArrowLeft',false);steer();
+   report.push([item,!lanes[1].state().pending,lanes[0].state().boosts]);
+   styleId=1;begin(0,true);
+   for(let f=0;f<8000&&run;f++)steer();
+   report.push([match.bursts,match.pieces,$('medal').textContent])
+  }
+  return report
+ }""")
+ for i in range(3):
+  assert outcomes[2*i]==[i,True,0],outcomes
+  bursts,pieces,medal=outcomes[2*i+1]
+  assert bursts>0 and all(pieces) and 'Kompisguld' in medal,outcomes
  assert not errors,errors
  b.close()
