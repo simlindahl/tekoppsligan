@@ -113,6 +113,7 @@ with sync_playwright() as pw:
     racers.forEach((lane,i)=>{
      if(lane.done)return;
      const s=lane.state(),policy=i?b:a;
+     if(s.t>0&&s.riding!==(s.near&&!s.flip))throw Error("tea contact");
      const drift=policy===1&&s.near&&!s.flip&&s.land<=0&&s.charge<.56;
      signal(i?'ArrowUp':'KeyW',policy!==0&&s.y+s.v*.23>(policy===2?s.high:s.tea));
      signal(i?'ArrowLeft':'KeyD',drift);
