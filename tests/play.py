@@ -9,15 +9,21 @@ with sync_playwright() as pw:
  p.wait_for_selector('#travel')
  assert p.evaluate('!pair')
  p.tap('.join');assert p.evaluate('pair')
+ for index in range(1,5):
+  p.locator('.facepick.forward').first.tap()
+  p.locator('.arrow.forward').first.tap()
+  assert p.evaluate('[pilots[0],outfit,pilots[1],blue]')==[index%4,index%4,1,1]
+ assert p.evaluate("drivers.length===4&&porcelain.length===4")
  p.tap('.remove');assert p.evaluate('!pair')
  p.tap('#travel');p.locator('.island').nth(2).tap()
  assert p.evaluate('course===2')
+ p.wait_for_function('focusX>.8')
  p.tap('#sail');p.tap('#skip');p.tap('#back');p.tap('#exit')
  p.tap('#returnHome');p.tap('#gear')
  def shot(n):
   if os.getenv('SHOTS'):p.screenshot(path='/tmp/tea'+str(n)+'.jpg')
  p.wait_for_function("document.querySelectorAll('#cups button:enabled').length===3")
- assert p.evaluate("Object.values(pictures).filter(i=>i.naturalWidth>0).length===24")
+ assert p.evaluate("Object.values(pictures).filter(i=>i.naturalWidth>0).length===21")
  p.wait_for_timeout(450)
  for i in [2,1,0]:
   p.locator('#chart button').nth(i).tap()

@@ -1,8 +1,10 @@
 # Tekoppsligan · Smillas skärgårdscup
 
-## Premium Labs XLIX · Porslinsskåpet och skärgården
+## Premium Labs L · Levande skärgård
 
-Tryck på den tomma koppen för att bjuda in Kotte. Minus låter honom kliva ur. Pilarna byter porslin separat. Smilla behåller sin röda halsduk och Kotte sin blå. Den blå koppen är tillgänglig direkt i startskåpet. Upplåsta färger och de senaste målfotona sparas på enheten.
+Tryck på plus för att spela två och minus för att spela själv. Byt förare med de gröna pilarna vid huvudet eller tryck på figuren. De ljusa pilarna vid fatet byter kopp. Varje spelare får kombinera Smilla, Kotte, Vippa och Tagg med Jordgubb, Segelbris, Ekollon och Månskära. Alla 16 kombinationer finns från början och sparas per plats. Valet påverkar inte körfysiken.
+
+På kartan rör sig förgrund, öar och himmel olika långt när du väljer resmål. Med minskad rörelse i systemet stannar parallaxen och knapparna ger färgsvar utan studs.
 
 Den gula pilen öppnar kartan. Tryck på en ö och sedan på den gröna pilen för att starta. Kugghjulet öppnar de mer avancerade valen. De nya banorna har egna rekord. Tidigare medaljer finns kvar.
 
