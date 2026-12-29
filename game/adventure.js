@@ -116,20 +116,27 @@ function playground(c,W,x,t,course,line,streak,hitAt,lastToy,hideout,still){
  c.save();
  if(hideout>0){
   c.save();c.globalAlpha=Math.min(1,hideout*3,(3-hideout)*3);
-  const a=W*.63,b=173;
+  const a=W*.63+(still?0:(hideout-1.5)*55),b=164+8*Math.sin(now*2);
   if(course===2){
    c.fillStyle='#0964955e';c.fillRect(0,-400,W,1500)
   }
-  for(let n=0;n<6;n++)oval(c,a-128+n*53,b+34,48,29,course===2?'#aaf4ff':'#fff8e6');
-  oval(c,a,b,175,63,course===2?'#308eaaad':'#ffedcdde','#ffe193');
-  for(let i=-2;i<=2;i++){
-   const k=a+i*56,h=b-45+10*Math.abs(i);
-   c.fillStyle=['#fff2c6','#bdf6f2','#f8c770'][course];c.fillRect(k-23,h,46,74);
-   c.fillStyle=i%2?'#c75450':'#31787c';c.beginPath();c.moveTo(k-31,h);c.lineTo(k,h-40);c.lineTo(k+31,h);c.fill();
-   oval(c,k,h+18,10,12,'#ffb537','#fff');
-   if(course===2)oval(c,k,h-52-15*Math.sin(i+now),6,6,'#adfffb66','white')
+  // Reuse the painted shoreline as a floating bakery or submerged harbour.
+  function vignette(img,cx,cy,w){
+   const h=w*img.height/img.width;
+   c.drawImage(img,cx-w/2,cy-h/2,w,h)
   }
-  c.font='42px system-ui';c.fillText(match.secret?'♥':['🧁','🍪','🐭'][course],a-19,b+45);c.restore()
+  vignette(pictures['cloud'+course],a,b+38,550);
+  vignette(pictures.isle1,a,b,334);
+  if(course!==2)vignette(pictures.cloud0,a,b+46,422);
+  vignette(pictures.mouse,a-95,b+15+9*Math.sin(now*4),80);
+  for(let i=0;i<13;i++){
+   const k=a-166+i*28,h=b+40-(now*45+i*31)%120;
+   if(course===2)oval(c,k,h,4+i%5,4+i%5,'#adfffb66','white');
+   else glint(c,k,h,4+3*Math.sin(i+now*4))
+  }
+  oval(c,a+99,b-24,29,29,'#fff6da','#c18729');
+  c.textAlign='center';c.font='36px system-ui';c.fillStyle='#ad3341';
+  c.fillText(match.secret?'♥':['🧁','🍪','🐭'][course],a+99,b-11);c.restore()
  }
  for(let i=0;i<spots.length;i++){
   const a=spots[i]-x;
