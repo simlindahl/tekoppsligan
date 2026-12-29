@@ -11,7 +11,7 @@ with sync_playwright() as pw:
   if os.getenv('SHOTS'):p.screenshot(path='/tmp/tea'+str(n)+'.jpg')
  shot('menu')
  for i in range(3):
-  p.locator('section button').nth(i).tap()
+  p.locator('#cups button').nth(i).tap()
   p.keyboard.down('Space')
   p.wait_for_timeout(240)
   assert p.evaluate('held && run && m=='+str(i))
@@ -20,13 +20,50 @@ with sync_playwright() as pw:
   print(p.evaluate('''()=>{for(let k=0;k<2000&&run;k++){held=y+v*.23>tea(x+70);update(1/60)}return result.textContent}'''))
   assert p.evaluate('!run && best[m]>0 && sugar>0')
  shot('end')
+ # Run the same steering policy with and without timed releases.
+ for track in range(3):
+  if track:p.tap('#route')
+  for i in range(3):
+   for timed in (False,True):
+    p.locator('#cups button').nth(i).tap()
+    data=p.evaluate("""timed=>{
+     let spins=0,used=0;
+     for(let k=0;k<2000&&run;k++){
+      held=y+v*.23>tea(x+70);
+      drift=!timed||near()&&!flip&&land<=0;
+      if(timed&&charge>=.56){release();spins++}
+      if(stock>=3&&boost<=0){turbo();used++}
+      update(1/60)
+     }
+     return {course,m,t,spins,tricks,used,run}
+    }""",timed)
+    print(data)
+    assert not data['run'] and data['course']==track and data['m']==i
+    if timed:assert data['spins'] and data['tricks'] and data['used']
+ p.reload()
+ assert p.evaluate("read('cup',[]).filter(Boolean).length===3")
+ p.tap('#route')
+ p.locator('#cups button').first.tap()
+ assert p.evaluate('ghost.length>0')
+ p.keyboard.down('d')
+ p.wait_for_function('charge>=.55')
+ p.keyboard.up('d')
+ p.wait_for_function('flip>0')
+ shot('flip')
+ p.tap('#back')
+ p.tap('#route')
+ p.locator('#cups button').nth(1).tap()
+ p.wait_for_timeout(300)
+ shot('whale')
+ p.tap('#back')
  p=b.new_page(has_touch=True)
+ p.on('pageerror',lambda e: errors.append(str(e)))
  p.add_init_script("Element.prototype.requestFullscreen=()=>Promise.reject(Error())")
  p.goto(sys.argv[1])
  for w,h in [(390,844),(1024,768),(2560,1080),(360,360),(844,390)]:
   p.set_viewport_size(dict(width=w,height=h))
   p.wait_for_function("()=>{const r=document.querySelector('canvas').getBoundingClientRect();return Math.abs(r.width-innerWidth)<1 && Math.abs(r.height-innerHeight)<1 && r.x<1 && r.y<1}")
-  p.locator("section button").first.tap()
-  p.tap("#back")
+  p.locator("#cups button").first.tap()
+  shot(w);p.locator('#rush').tap();p.tap("#back")
  assert not errors,errors
  b.close()
