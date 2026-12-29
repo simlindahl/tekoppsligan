@@ -53,3 +53,9 @@ Välj bana på bildkorten och starta via koppens rekordknapp. Så spelar du visa
 ## Premium Labs XXXV–XXXVIII
 
 Smillas tema och tre banvariationer delar en inspelning på 64 sekunder. Musiken börjar vid första tryckningen. Vid 78 % ökar uppspelningshastigheten gradvis med 12 % och musiken lyfts i mixen. Paus bromsar uppspelningen till stillastående. Musikvalet sparas separat och Ljud av tystar hela spelet.
+
+## Premium Labs XXXIX–XLIV
+
+Duell inleds med en 2,4 sekunder lång presentation. Hoppa över med knappen eller Enter. Tryck på banan eller mellanslag inom 180 ms efter start för en kort fartbonus. Kör igen och Kör om startar direkt. Klassisk behåller sin tidigare start.
+
+Vid täta dueller går de sista metrarna i slowmotion med oförändrade fysiksteg. Upp till 0,35 sekunders marginal ger ett målfoto vid Smillas målgång. Prispallen visas tillsammans med resultatet. Minskad rörelse stänger av panorering, slowmotion och segerdans.

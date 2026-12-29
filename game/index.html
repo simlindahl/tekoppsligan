@@ -81,14 +81,19 @@ button:focus-visible{outline:3px solid #d66820;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){#chart button{transition:none}}
 #crest{top:.12em;left:.4em}
 @media(max-aspect-ratio:6/5) and (min-aspect-ratio:5/6){#crest{left:0;top:-.4em;width:5em}}
+#skip{position:absolute;bottom:3%;right:4%;font-size:1em}
+#stage{width:32em;max-width:96%;height:auto;margin:auto;border-radius:.9em;background:linear-gradient(#ffe8b1,#fff5db);border:2px solid #c88d47}
+.finished h1,.finished #tip{display:none}
+.finished #medal{margin:.35em}
+.finished #details{margin:.25em}
 </style>
 <main><canvas width=1120 height=630></canvas><button hidden id=back>Ⅱ Paus</button><div hidden id=controls><button id=slide>Sladda</button><button id=rush>Turbo 0/3</button></div>
-<section><img id=crest src="smilla.webp" alt="Smilla"><small><button id=kind>Duell ⇄</button>　✦　<span id=cup>Cupen 0/3</span></small><h1>Tekoppsligan</h1><b hidden id=medal></b>
+<button hidden id=skip>Hoppa över</button><section><img id=crest src="smilla.webp" alt="Smilla"><small><button id=kind>Duell ⇄</button>　✦　<span id=cup>Cupen 0/3</span></small><h1>Tekoppsligan</h1><b hidden id=medal></b>
 <div id=lobby><nav id=chart aria-label="Välj bana"></nav><div><button id=route></button> <b id=rival></b></div>
 <p id=result>Turkos väg ger fart. Samla socker i teet. Undvik röda ringar.</p>
 <p id=prompt>VÄLJ KOPP FÖR ATT STARTA</p>
 <div id=cups><button>A · Lätt</button><button>B · Studsig</button><button>C · Tung</button></div>
-<div id=summary><p id=details></p><p id=tip></p>
+<div id=summary><canvas id=stage width=840 height=232 aria-label="Prispall"></canvas><p id=details></p><p id=tip></p>
 <button id=again>Kör igen</button><button id=next>Nästa</button><button id=home>Banor</button></div>
 <div id=tools><button id=volume></button><button id=music></button><button id=how>Så spelar du</button></div></div><div hidden id=guide><p>Håll på banan för att stiga, släpp för att dyka.<br>Håll Sladda i teet och släpp för ett trick. Tre sockerbitar ger turbo.</p>
 <small>MELLANSLAG · STIG　 D · SLADDA　 X · TURBO　 P · PAUS</small><p><button id=helpBack>Tillbaka</button></p></div></section>
@@ -259,6 +264,7 @@ function varyCue(cue, {gain = 1, pitch = 1} = {}) {
     [wave, from * pitch, to * pitch, duration, volume * gain]);
 }
 const cv=document.querySelector('canvas'),c=cv.getContext('2d'),panel=document.querySelector('section'),audio=createEffects({
+ shutter:[['noise',4200,650,.11,.44],['triangle',600,90,.085,.12]],
  tap:[['sine',1480,1360,.11,.09],['sine',3160,3000,.06,.035]],
  full:[['sine',1160,1170,.48,.12],['sine',2590,2570,.25,.055]],
  lift:[['noise',800,4800,.6,.35],['sine',350,930,.32,.065]],
@@ -332,6 +338,9 @@ function raceStep(d,previous){
  player.power=Math.max(0,player.power-d);
  cross(player,previous,x,y,d);
  if(bot.pos>=finish)return;
+ advanceRival(d)
+}
+function advanceRival(d){
  const a=bot.pos;
  bot.power=Math.max(0,bot.power-d);
  for(const mid of junctions[course]){
@@ -425,7 +434,7 @@ $('kind').onclick=()=>{duel=!duel;$('kind').textContent=duel?'Duell ⇄':'Klassi
 $('route').onclick=()=>choose((course+1)%3);
 scores();
 $('cup').textContent='Cupen '+read(duel?'duelCup':'cup',[]).filter(Boolean).length+'/3';
-function menu(){musicPlayer.select(0);audio.breeze(0);panel.hidden=run=held=drift=false;back.hidden=$('controls').hidden=true;flip=charge=boost=0;x=0}
+function menu(){countdown=0;skip.hidden=true;musicPlayer.select(0);audio.breeze(0);panel.hidden=run=held=drift=false;back.hidden=$('controls').hidden=true;flip=charge=boost=0;x=0}
 const cups=Array.from(document.querySelectorAll('#cups button'));
 let paused=false,quiet=read('quiet',false),showGhost=read('shadow',true);
 let surf=0,boosts=0,longest=0,gate=1,split='',until=0,ready=false;
@@ -436,7 +445,7 @@ function soundtrack(){
   if(!voice)return;
   const now=ctx.currentTime;
   const audible=enabled&&!quiet&&!document.hidden&&!paused;
-  voice.level.gain.setTargetAtTime(audible?(scene?sprint?.46:.34:.36):0,now,.04);
+  voice.level.gain.setTargetAtTime(audible?(scene&&slowTick?.15:scene?sprint?.46:.34:.36):0,now,.04);
   voice.source.playbackRate.setTargetAtTime(paused?0:sprint?1.12:1,now,paused?.015:.32)
  }
  function start(){
@@ -506,14 +515,14 @@ function pause(value){
  paused=value;musicPlayer.mix();if(paused)audio.breeze(0);
  held=drift=false;
  $('break').hidden=!paused;
- back.hidden=$('controls').hidden=paused;
+ back.hidden=paused;skip.hidden=paused||!countdown;$('controls').hidden=paused||!!countdown;
  if(paused)$('resume').focus();else document.activeElement?.blur()
 }
 $('resume').onclick=()=>pause(false);
 $('exit').onclick=()=>{pause(false);menu();choose(course)};
-$('restart').onclick=()=>{pause(false);cups[m].click()};
-$('again').onclick=()=>cups[m].click();
-$('next').onclick=()=>{choose((course+1)%3);cups[m].click()};
+$('restart').onclick=()=>{pause(false);begin(m,true)};
+$('again').onclick=()=>begin(m,true);
+$('next').onclick=()=>{choose((course+1)%3);begin(m,false)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
 function trackRace(d,previousX){
  if(near())surf+=d;
@@ -579,12 +588,118 @@ function guides(){
 back.onclick=()=>pause(true);
 $('home').onclick=()=>choose(course);
 
-document.querySelectorAll('#cups button').forEach((b,i)=>b.onclick=()=>{
+let countdown=0,slowTick=0,photo=false,champion=false,awardTime=0;
+const skip=$('skip'),stage=$('stage'),pod=stage.getContext('2d');
+const rivalArt=()=>['rabbit','mouse','cat'][course];
+function go(){
+ puppet=rig();
+ countdown=0;skip.hidden=true;$('controls').hidden=false;
  musicPlayer.select(course+1);
+ if(duel){audio.play(['full']);say('Kör!')}
+}
+skip.onclick=()=>{if(countdown&&!paused)go()};
+function rise(){
+ if(duel&&!countdown&&t<.18&&!held&&run&&!paused&&!boost){
+  boost=.42;say('Perfekt start!');audio.play(['lift'])
+ }
+ held=true
+}
+function tick(d){
+ if(!run||paused)return;
+ if(countdown){
+  const before=Math.ceil(countdown/.6);
+  countdown=Math.max(0,countdown-d);
+  if(countdown<.001)go();
+  else if(Math.ceil(countdown/.6)!==before)audio.play(['tap']);
+  return
+ }
+ if(duel&&!reduced.matches&&x>finish-105&&Math.abs(bot.pos-x)<120&&(!Number.isFinite(bot.finish)||t-bot.finish<.35)){
+  if(++slowTick===1)musicPlayer.mix();
+  if(slowTick%3)return
+ }
+ update(d)
+}
+function startingGrid(){
+ const age=2.4-countdown,u=reduced.matches?0:age;
+ const sweep=reduced.matches?0:Math.pow(Math.max(0,1-age/.88),3);
+ const old=x;
+ x=sweep*1450;clock=u;
+ scenery();ribbon();if(duel)sideStream();
+ c.save();c.textAlign='center';
+ c.translate(W/2-x,382);c.scale(1.65,1.65);
+ const pulse=Math.sin(u*11),tug=Math.sin(Math.min(1,u/1.35)*Math.PI);
+ c.save();c.translate(-103,10+3*pulse);c.rotate(-.08*tug);
+ puppet.head.angle=.34*tug;puppet.tail.angle=-.24*tug;
+ puppet.sink.angle=4*tug;
+ for(const strip of puppet.ribbons)strip.forEach((j,i)=>j.angle=tug*.48*Math.sin(i*.54-u*6));
+ smilla();c.restore();
+ c.save();c.translate(103,6);const hop=Math.abs(Math.sin(u*5));
+ if(!reduced.matches){
+  if(course===0){c.translate(0,-24*hop);c.rotate(.19*pulse)}
+  if(course===1)c.rotate(.13*Math.sin(u*8));
+  if(course===2)c.rotate(-.14*tug)
+ }
+ art(rivalArt(),0,-46,116);
+ if(course===1){
+  c.translate(-27,-39);c.rotate(-.2);c.fillStyle='#ffedbb';c.fillRect(-21,-14,42,28);
+  c.strokeStyle='#ac4935';c.setLineDash([3,2]);c.beginPath();c.moveTo(-17,9);c.quadraticCurveTo(2,-16,15,-5);c.stroke()
+ }
+ if(course===2){
+  c.translate(-19,-36-20*tug);c.fillStyle='#fff5cf';c.fillRect(-8,0,17,11);
+  dot(0,0,6,'#a95929');c.strokeStyle='white';c.strokeRect(9,2,5,6)
+ }
+ c.restore();c.restore();x=old;
+ c.save();c.textAlign='center';
+ badge(W/2-222,37-offset,444,62);label(tracks[course]+'  ✦  '+rivals[course],W/2,78-offset,32);
+ if(countdown<=1.8){
+  dot(W/2,276,54,'#fff2cd');dot(W/2,276,49,'#a33243');
+  label(String(Math.ceil(countdown/.6)),W/2,299,68,'#fff8df')
+ }
+ badge(W/2-250,453,500,49);
+ label(countdown>.65?['”Jag vinner lätt!”','”Här finns en genväg…”','”En klunk till, tack.”'][course]:'Tryck vid Kör! för perfekt start',W/2,486,26);
+ c.restore()
+}
+function photograph(){
+ // Freeze the actual race view before menu() resets the camera.
+ render();
+ const size=580;
+
+ pod.fillStyle='#fff2d6';pod.fillRect(280,0,560,232);
+ pod.drawImage(cv,0,(H-size)*res/2,750*res,size*res,0,0,300,232)
+}
+function podium(){
+ const age=reduced.matches?0:(performance.now()-awardTime)/1000;
+ const left=photo?300:0,mid=(840+left)/2;
+ pod.clearRect(left,0,840-left,232);
+ pod.save();pod.textAlign='center';
+ for(let i=0;i<2;i++){
+  const smillaWins=champion!==!!i;
+  const X=mid+(i?104:-104),Y=174+32*i;
+  const beat=age*(smillaWins?9:6+course*2);
+  pod.fillStyle=i?'#247470':'#ae3847';pod.fillRect(X-101,Y,202,72);
+  pod.fillStyle='#ffce78';pod.fillRect(X-101,Y,202,5);
+  pod.font='bold 23px Georgia';pod.fillStyle='white';
+  pod.fillText((i+1)+' · '+(smillaWins?'Smilla':rivals[course]),X,Y+(i?22:34));
+  const img=pictures[smillaWins?'smilla':rivalArt()];
+  const h=i?112:127,w=h*img.width/img.height;
+  pod.save();pod.translate(X,Y-(i?0:30*Math.abs(Math.sin(beat))));
+  pod.rotate(i?-.19+.11*Math.sin(beat):.21*Math.sin(beat));
+  pod.drawImage(img,-w/2,-h,w,h);pod.restore();
+  pod.fillStyle='#a83547';pod.font='bold 29px Georgia';
+  pod.fillText(i?(smillaWins?'Oj!':['Va?!','Fel väg?','Mitt te!'][course]):'✦',X+75,Y-118)
+ }
+ pod.restore()
+}
+
+cups.forEach((b,i)=>b.onclick=()=>begin(i,false));
+function begin(i,quick){
+ countdown=duel&&!quick?2.4:0;slowTick=0;skip.hidden=!countdown;
+ if(!countdown)musicPlayer.select(course+1);
+ else audio.play(['tap']);
  bot=driver();player=driver();surf=boosts=longest=until=0;gate=1;ready=false;resetView();audio.unlock();m=i;x=v=t=sugar=boost=stock=tricks=charge=flip=ttl=spring=chain=land=lap=0;
  y=310;seen.clear();panel.hidden=run=true;back.hidden=$('controls').hidden=held=drift=false;
- ghost=read('ghost'+record(),[]);historyRun=[];points=[];b.blur()
-});
+ $('controls').hidden=!!countdown;ghost=read('ghost'+record(),[]);historyRun=[];points=[];document.activeElement?.blur()
+}
 function release(){
  if(!drift)return;
  drift=false;
@@ -601,7 +716,7 @@ function hold(el,start,end){
  el.onpointerdown=e=>{if(!run||paused)return;el.setPointerCapture(e.pointerId);start()};
  el.onpointerup=el.onlostpointercapture=el.onpointercancel=end
 }
-hold(cv,()=>held=true,()=>held=false);
+hold(cv,rise,()=>held=false);
 hold($('slide'),()=>drift=true,release);
 $('rush').onclick=turbo;
 window.onkeydown=e=>{
@@ -609,7 +724,8 @@ window.onkeydown=e=>{
  if(run&&['KeyP','Escape'].includes(e.code)){if(!e.repeat)pause(!paused);return}
 
  if(!run||paused)return;
- if(e.code==='Space'){e.preventDefault();held=true}
+ if(e.code==='Space'){e.preventDefault();if(!e.repeat)rise()}
+ if(countdown){if(e.code==='Enter')go();return}
  if(e.code==='KeyD')drift=true;
  if(e.code==='KeyX'&&!e.repeat)turbo();
 
@@ -618,7 +734,7 @@ window.onkeyup=e=>{if(e.code==='Space')held=false;if(e.code==='KeyD')release()};
 window.onblur=()=>pause(true);
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)pause(true)});
 function update(d){
- if(!run||paused)return;
+ if(!run||paused||countdown)return;
  t+=d;boost=Math.max(0,boost-d);ttl-=d;land-=d;
  const sliding=drift&&near()&&!flip;
  if(lap%4===0){
@@ -661,7 +777,14 @@ function update(d){
  $('rush').textContent=stock>=3&&boost>.6?'Vänta…':stock>=3?'Turbo ×'+Math.floor(stock/3):'Turbo '+stock+'/3';$('rush').classList.toggle('ready',stock>=3&&boost<=.6);
  if(x>=finish*.78)musicPlayer.accelerate();
  if(x>=finish){
-  const won=duel?player.finish<bot.finish:t<target();
+  // Complete the rival's last metres at the same fixed timestep for a winning margin.
+  const endTime=t,endPosition=bot.pos;
+  if(duel&&bot.pos>finish-230)while(bot.pos<finish){t+=d;advanceRival(d)}
+  t=endTime;bot.pos=endPosition;
+  const margin=duel?Math.abs(player.finish-bot.finish):Infinity;
+  photo=margin<=.35;awardTime=performance.now();
+  if(photo){photograph();audio.play(['shutter'])}
+  const won=champion=duel?player.finish<=bot.finish:t<target();
   audio.play([won?'win':'finish']);
   const fresh=!best[m]||t<best[m];
   if(fresh){best[m]=t;save((duel?'duelBest':'best')+course,best);save('ghost'+record(),historyRun)}
@@ -671,6 +794,9 @@ function update(d){
   advice();menu();scores();
   panel.classList.add('finished');panel.classList.toggle('winner',won);$('medal').hidden=false;
   $('medal').textContent=won?'✦ Vunnen bana ✦':'Nytt försök?';
+  if(photo&&margin===0)$('medal').textContent='Målfoto · Samma tid';
+  else if(photo)$('medal').textContent='Målfoto · '+(won?'Smilla':rivals[course])+' vann med '+(margin<.001?'under 0,001':margin.toFixed(3).replace('.',','))+' s';
+  podium();
   if(won)party=performance.now()
  }
 }
@@ -790,7 +916,7 @@ function resetView(){
 function pose(dt){
  const smooth=1-Math.exp(-dt*8);
  animate(dt);
- zoom+=((boost?.955:x>finish-400?1.06:1)-zoom)*smooth;
+ zoom+=((slowTick?1.24:boost?.955:x>finish-400?1.06:1)-zoom)*smooth;
  pan+=((340-y)*.062-pan)*smooth;
  const behind=rivalX()>x+10;
  if(wasBehind&&x>rivalX()&&t>1)pass=t;
@@ -804,14 +930,14 @@ function art(name,a,b,height,angle=0,anchor=.5){
 function smilla(){
  const p=puppet,still=reduced.matches;
  const sink=still?0:p.sink.angle;
- const lean=still?0:p.head.angle+.15*Math.max(0,1-(t-pass)*2);
+ const lean=still?0:p.head.angle+.32*clamp((x-finish+170)/170,0,1)+.15*Math.max(0,1-(t-pass)*2);
  const neck=-47+sink;
  c.save();c.translate(-16,-23);c.rotate(still?0:p.tail.angle);
  art('tail',-15,-22,73,-.08,.67);c.restore();
  c.save();c.translate(2,-13);c.scale(1+sink*.008,1-sink*.019);
  art('body',1,-23,56,lean*.55);c.restore();
  silk(p,neck);
- c.save();c.translate(13,neck-18);c.rotate(lean-.08);
+ c.save();c.translate(13+(still?0:14*clamp((x-finish+170)/170,0,1)),neck-18);c.rotate(lean-.08);
  art('head',0,0,49);
  if(!reduced.matches && (t%3.1<.12||t-impact<.15||boost>1.3)){
   c.strokeStyle='#ae5b28';c.lineWidth=7;c.beginPath();c.moveTo(6,1);c.lineTo(13,2);c.stroke();
@@ -985,9 +1111,10 @@ mountLandscape(document.querySelector('main'),(w,h)=>{
 });
 function render(){
  c.setTransform(res,0,0,res,0,offset*res);
+ if(countdown){startingGrid();return}
  clock=reduced.matches?0:run?puppet.elapsed:performance.now()/1000;
  scenery();
- if(!run){depth(true);festival();return}
+ if(!run){depth(true);festival();if(panel.classList.contains('finished')&&!reduced.matches)podium();return}
  c.save();
  if(!reduced.matches){
   const shake=4*Math.sin((t-impact)*47)*Math.exp(-12*(t-impact));
@@ -1039,6 +1166,6 @@ function render(){
 document.querySelectorAll('#cups button').forEach(b=>b.disabled=true);
 artwork.then(()=>{
  document.querySelectorAll('#cups button').forEach(b=>b.disabled=false);
- render();createLoop({update,render}).start()
+ render();createLoop({update:tick,render}).start()
 }).catch(()=>{result.textContent='Bilderna kunde inte laddas. Ladda om sidan.'});
 </script>

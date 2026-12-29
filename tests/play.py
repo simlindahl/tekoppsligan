@@ -30,10 +30,12 @@ with sync_playwright() as pw:
  for i in range(3):
   p.locator('#chart button').nth(i).tap()
   p.locator('#cups button').first.tap()
+  p.tap('#skip')
   assert p.evaluate('()=>{for(let k=0;k<2000&&run;k++){\n   held=y+v*.23>high(x+70);update(1/60)\n  }return player.bonuses>0 && Number.isFinite(player.finish) && Object.keys(bot.plan).length===3}')
   p.tap('#home')
  p.locator('#chart button').first.tap()
  p.locator('#cups button').first.tap()
+ p.tap('#skip')
  p.tap('#back')
  assert p.evaluate('musicPlayer.state()[0]===1')
  p.tap('#pauseMusic');p.tap('#pauseMusic')
@@ -52,6 +54,7 @@ with sync_playwright() as pw:
  p.tap('#back');p.tap('#exit')
  for i in range(3):
   p.locator('#cups button').nth(i).tap()
+  p.tap('#skip')
   p.keyboard.down('Space')
   p.wait_for_timeout(240)
   assert p.evaluate('held && run && m=='+str(i))
@@ -76,6 +79,7 @@ with sync_playwright() as pw:
   for i in range(3):
    for timed in (False,True):
     p.locator('#cups button').nth(i).tap()
+    p.tap('#skip')
     data=p.evaluate("""timed=>{
      let spins=0,used=0;
      for(let k=0;k<2000&&run;k++){
@@ -97,6 +101,7 @@ with sync_playwright() as pw:
  assert p.evaluate("read('duelCup',[]).filter(Boolean).length===3")
  p.tap('#route')
  p.locator('#cups button').first.tap()
+ p.tap('#skip')
  assert p.evaluate('ghost.length>0')
  p.keyboard.down('d')
  p.wait_for_function('charge>=.55')
@@ -106,6 +111,7 @@ with sync_playwright() as pw:
  p.tap('#back');p.tap('#exit')
  p.tap('#route')
  p.locator('#cups button').nth(1).tap()
+ p.tap('#skip')
  p.wait_for_timeout(300)
  shot('whale')
  p.tap('#back');p.tap('#exit')
@@ -118,7 +124,28 @@ with sync_playwright() as pw:
   p.set_viewport_size(dict(width=w,height=h))
   p.wait_for_function("()=>{const r=document.querySelector('canvas').getBoundingClientRect();return Math.abs(r.width-innerWidth)<1 && Math.abs(r.height-innerHeight)<1 && r.x<1 && r.y<1}")
   p.locator("#cups button").first.tap()
+  p.tap('#skip')
   assert p.evaluate('puppet.elapsed===0 && reduced.matches')
   shot(w);p.locator('#rush').tap();p.tap("#back");p.tap("#exit")
+ # Countdown, launch window and both sides of a photo finish.
+ p.emulate_media(reduced_motion='no-preference')
+ p.locator('#cups button').first.tap()
+ assert p.evaluate('countdown>0&&t===0')
+ assert p.evaluate("""()=>{
+  while(countdown>0)tick(1/60);
+  rise();
+  if(!boost||t!==0)return false;
+  x=6999;bot.pos=6988;t=16;y=330;
+  tick(1/60);
+  if(!run)return false;
+  tick(1/60);tick(1/60);
+  return photo&&champion&&!run&&bot.pos<finish
+ }""")
+ p.tap('#again')
+ assert p.evaluate("""()=>{
+  if(countdown)return false;
+  x=6999;bot.pos=finish;bot.finish=15.96;t=16;y=330;
+  update(1/60);return photo&&!champion&&!run
+ }""")
  assert not errors,errors
  b.close()
