@@ -670,6 +670,7 @@ function createInput({root, bindings, onDisconnect = () => {}}) {
 
 const panel=document.querySelector('section'),audio=createEffects({
  breezeWash:[['noise',420,730,1.35,.052]],gullCry:[['sine',1290,755,.27,.046],['triangle',1350,820,.24,.028]],
+ rimTap:[['sine',530,360,.085,.044]],
  ringCup:[['sine',2010,2007,.31,.05],['sine',4050,4052,.13,.024]],
  chirp0:[['triangle',710,1330,.13,.064]],chirp1:[['triangle',533,386,.19,.076]],
  chirp2:[['sine',902,1770,.1,.07]],chirp3:[['triangle',302,445,.21,.069]],
@@ -1645,6 +1646,8 @@ function turbo(){
  kickAt=t;puppet.head.speed+=4;cue(['loaded','lift']);
   boosts++;stock-=3;boost=1.6;say('Sockerturbo!');cue(['rush']);
 }
+// One quiet contact per edge. A springy rebound alone must not rearm the cue.
+let soundedEdge=0;
 function update(d){
  if(!run||paused||countdown)return;
  t+=d;boost=Math.max(0,boost-d);ttl-=d;land-=d;
@@ -1665,7 +1668,11 @@ function update(d){
    if(y>target+24)v+=((target-y)*4-v)*d*6
  }
  y+=v*d;
- if(y<90||y>570){v*=-[.24,.86,.46][m];y=clamp(y,90,570);flip=land=chain=0;cue([['crunch','gust','splash'][course]])}
+ if((soundedEdge===90&&!held&&y>114)||(soundedEdge===570&&held&&y<546))soundedEdge=0;
+ if(y<90||y>570){
+  v*=-[.24,.86,.46][m];y=clamp(y,90,570);flip=land=chain=0;
+  if(soundedEdge!==y){soundedEdge=y;cue(['rimTap'])}
+ }
  const previousX=x;
  x+=d*((pair?windLimit*breeze()+match.slip[id-1]-(t<untilCurse&&curse===2?95:0):0)+267+(near()?108:0)+(boost?210:0)-(sliding?42:0)+(advanced?((player.power?115:0)-(t-player.bump<.48?107:0)):0));
  if(advanced){player.power=Math.max(0,player.power-d);cross(player,previousX,x,y,d)}
