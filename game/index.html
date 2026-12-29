@@ -203,8 +203,52 @@ main.pair>canvas{position:absolute;top:0;width:50%;height:100%}
 #book #sea{overflow:hidden}
 #book .join,#book .remove{z-index:2}
 #book button:focus-visible{outline:4px solid white;outline-offset:3px}
+#panorama,#life{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#panorama{background:url(islands.webp) center/100% 100%}
+#life{display:block}
+#book #sea{background:#327388}
+#book .facepick{width:15%;aspect-ratio:1;top:14%;font-size:min(3vw,6vh)!important}
+#book .facepick.forward{right:1%}
+#book .facepick:not(.forward){left:1%}
+#book .arrow{top:68%}
+#book .remove{right:35%;top:-19%;min-height:36px;min-width:36px}
+#book .portrait{width:64%;left:18%}
+#book .island span{background:repeating-conic-gradient(#4b2831 0 25%,#fff5ce 0 50%) center/42% 42%;border:.11em solid #bd452c;color:#ffcb33;text-shadow:0 2px 3px #51251b}
+#book .island[aria-pressed=true] span{border-color:#ffcd42}
+main button:not(.portrait,.island),#controls button,#tools button,#break button,section button:not(#chart button,#shelf button){
+ border:3px double #c58b3b;
+ box-shadow:inset 0 2px 4px #fff3bb7a,0 3px 0 #793d26,0 5px 8px #36212447;
+ text-shadow:0 1px 1px #60281122
+}
+#controls button,#back,#again,#next,#home,#skip,#resume,#restart,#exit{
+ color:#193f39;background:radial-gradient(ellipse at 42% 20%,#fffef1,#ffe3a2);
+ min-height:44px;min-width:44px
+}
+#resume,#next,#again,#controls button.ready{background:linear-gradient(#ffe593,#f6bd35);color:#553516}
+#controls #slide,#controls #slide2{background:linear-gradient(90deg,#ffcc5e var(--fill,0%),#fff6d8 var(--fill,0%))}
+#controls button{font-weight:bold;font-size:1.28em}
+#book .island:active span,main button:active{scale:.93;filter:brightness(.93)}
+@media(prefers-reduced-motion:no-preference){
+ main button{transition:filter .12s,scale .1s}
+ main button:hover{filter:brightness(1.08)}
+ #travelers{transition:left .68s cubic-bezier(.36,-.09,.25,1.09),top .68s cubic-bezier(.36,-.09,.25,1.09)}
+}
+@media(prefers-reduced-motion:reduce){main button:active,#book button:active{scale:1;filter:brightness(.8)}}
+#book .facepick{background:radial-gradient(ellipse at 42% 25%,#509689,#15515a);color:#fff7d1;border:3px double #f9d689}
+#book .arrow{color:#703224}
+#book .remove{background:#a03238;color:white}
+#book .island[aria-pressed=true] span{outline:.08em solid #ffffff}
+#travelers{width:29%;height:22%;z-index:1}
+#sail,#returnHome{z-index:2}
+#back:before{content:'';display:block;width:5px;height:16px;border-inline:5px solid #783226;margin:auto}
+#back{font-size:0}
+#controls button{font-family:system-ui!important}
+#controls button:active{background:#ffcf70}
+#controls #slide,#controls #slide2{font-size:clamp(20px,3vmin,30px);line-height:1}
+#controls #slide:active,#controls #slide2:active{filter:brightness(.85)}
+@media(prefers-reduced-motion:reduce){#book .island:active span{scale:1}}
 </style>
-<main><canvas id=left data-action=up1 width=1120 height=630></canvas><canvas id=right data-action=up2 hidden></canvas><button hidden id=back aria-label="Ⅱ Paus">Ⅱ</button><div hidden id=controls><div><button data-action=slide1 id=slide>Sladda</button><button data-action=rush1 id=rush>Turbo 0/3</button></div><div class=second><button data-action=slide2 id=slide2>Sladda</button><button data-action=rush2 id=rush2>Turbo 0/3</button></div></div>
+<main><canvas id=left data-action=up1 width=1120 height=630></canvas><canvas id=right data-action=up2 hidden></canvas><button hidden id=back aria-label="Paus"></button><div hidden id=controls><div><button data-action=slide1 id=slide aria-label="Sladda">Sladda</button><button data-action=rush1 id=rush aria-label="Turbo">Turbo 0/3</button></div><div class=second><button data-action=slide2 id=slide2 aria-label="Sladda">Sladda</button><button data-action=rush2 id=rush2 aria-label="Turbo">Turbo 0/3</button></div></div>
 <button hidden id=skip aria-label="Hoppa över">»</button><div id=book hidden>
  <div id=house>
   <button id=gear aria-label="Inställningar">⚙︎</button>
@@ -212,7 +256,7 @@ main.pair>canvas{position:absolute;top:0;width:50%;height:100%}
   <div id=prizes></div>
   <button id=travel class=play aria-label="Till skärgården"></button>
  </div>
- <div id=sea hidden>
+ <div id=sea hidden><div id=panorama></div><canvas id=life width=1200 height=675 aria-hidden=true></canvas>
   <button id=returnHome aria-label="Tillbaka">↶</button>
   <div id=destinations></div><div id=travelers></div>
   <button id=sail class=play aria-label="Starta loppet"></button>
@@ -564,37 +608,46 @@ const extend=groups=>groups.map(group=>Array.from({length:5},(_,i)=>group.map(a=
 const junctions=extend([[850,3110,5120],[890,2850,4660],[790,2460,3980]]);
 const target=()=>[96,92,88][course];
 // League progress stays per mode. Outfits are shared and purely cosmetic.
-const outfits=[
- 'Jordgubb',
- 'Himmelsblå',
- 'Havsglas',
- 'Stjärnplommon'
-];
-const glazes=['','#2373c7','#00917c','#9337a1'];
-const porcelain=[];
+const outfits=['Jordgubb','Segelbris','Ekollon','Månskära'];
+const names=['Smilla','Kotte','Vippa','Tagg'];
+const colors=['#c22826','#1c689e','#e7a122','#65812a'];
+const pilots=[0,1].map(i=>{
+ const n=read('pilot'+i,i);return Number.isInteger(n)&&names[n]?n:i
+});
+const porcelain=[],drivers=[];
+function cut(sheet,i,y,h){
+ const frame=document.createElement('canvas');
+ frame.width=627;frame.height=h;
+ frame.getContext('2d').drawImage(sheet,i%2*627,Math.floor(i/2)*627+y,627,h,0,0,627,h);
+ return frame
+}
 function paintSets(){
- // Cache the glaze once. Source-atop preserves the painted silhouette on WebKit.
- porcelain.push(pictures.china);
- for(let i=1;i<glazes.length;i++){
-  const tile=document.createElement('canvas');
-  tile.width=pictures.china.width;tile.height=pictures.china.height;
-  const brush=tile.getContext('2d');
-  brush.drawImage(pictures.china,0,0);
-  brush.globalCompositeOperation='source-atop';
-  brush.globalAlpha=.56;brush.fillStyle=glazes[i];
-  brush.fillRect(0,0,tile.width,tile.height);
-  porcelain.push(tile);
-  const preview=$('shelf').children[i].firstChild;
-  preview.replaceWith(tile.cloneNode());
-  const sample=$('shelf').children[i].firstChild;
-  sample.getContext('2d').drawImage(tile,0,0)
+ outfits.forEach((name,i)=>{
+  const cup=cut(pictures.collection,i,110,430);
+  porcelain.push(cup);
+  drivers.push(cut(pictures.drivers,i,[26,66,34,55][i],[570,532,552,528][i]));
+  const sample=cut(pictures.collection,i,110,430);
+  $('shelf').children[i].firstChild.replaceWith(sample)
+ })
+}
+function drawCrew(ctx,pilot,skin,size,time,empty=false){
+ const u=reduced.matches?0:time,driver=drivers[pilot];
+ ctx.save();ctx.scale(size,size);
+ if(!empty){
+  const cycle=u*[3,3.8,5,2.4][pilot],bounce=Math.sin(cycle);
+  ctx.save();ctx.translate(0,-62+4*bounce);
+  ctx.rotate(.045*Math.sin(cycle-.35));ctx.scale(1-.018*bounce,1+.022*bounce);
+  const w=198*driver.width/driver.height;
+  ctx.drawImage(driver,-w/2,-187,w,198);ctx.restore()
  }
+ ctx.drawImage(porcelain[skin],-177,-82,314,215);
+ ctx.restore()
 }
 function earned(i){
  return !i||!!(read('duelCup',[])[i-1]||read('cup',[])[i-1]||read('pairCup',[])[i-1]||read('pairClassicCup',[])[i-1])
 }
 let outfit=read('outfit',0),selection=0;
-if(!Number.isInteger(outfit)||!outfits[outfit]||!earned(outfit))outfit=0;
+if(!Number.isInteger(outfit)||!outfits[outfit])outfit=0;
 function closeRoom(){
  $('room').hidden=true;panel.classList.remove('visiting')
 }
@@ -615,7 +668,7 @@ function visit(map,index){
   $('action').textContent='Välj '+tracks[selection]
  }else{
   $('shelf').querySelectorAll('button').forEach((b,i)=>{
-   b.classList.toggle('locked',!earned(i));
+   
    b.setAttribute('aria-pressed',String(i===selection));
    b.lastChild.textContent=(i===outfit?'✓ ':'')+outfits[i]
   });
@@ -633,8 +686,8 @@ function visit(map,index){
   const caption=document.createElement('span');
   caption.textContent=tracks.filter((_,i)=>earned(i+1)).length+'/3 medaljer';
   $('album').append(caption);
-  $('note').textContent=earned(selection)?outfits[selection]+' · Kopp och halsduk': 'Vinn på '+tracks[selection-1]+' för att låsa upp '+outfits[selection];
-  $('action').textContent=!earned(selection)?'Till banan':selection===outfit?'Till start':'Använd setet'
+  $('note').textContent=outfits[selection];
+  $('action').textContent=selection===outfit?'Till start':'Välj kopp'
  }
 }
 function tile(parent,src,filter,click){
@@ -650,7 +703,7 @@ $('leave').onclick=closeRoom;
 $('switchRoom').onclick=()=>visit($('atlas').hidden);
 $('action').onclick=()=>{
  if(!$('atlas').hidden){choose(selection);closeRoom()}
- else if(!earned(selection)){choose(selection-1);closeRoom()}
+
  else if(outfit===selection)closeRoom();
  else{outfit=selection;save('outfit',outfit);audio.play(['full']);visit(false,outfit)}
 };
@@ -757,7 +810,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)
 back.onclick=()=>pause(true);
 $('home').onclick=()=>showBook(true);
 const pictures={};
-const artwork=Promise.all(['morning','coast','dusk','smilla','tea','spoon','sugar','balloon','whale','gull','rower','tail','body','head','china',...['isle','cloud','bloom'].flatMap(n=>[0,1,2].map(i=>n+i))].map(async name=>{
+const artwork=Promise.all(['morning','coast','dusk','drivers','collection','tea','spoon','sugar','balloon','whale','gull','rower',...['isle','cloud','bloom'].flatMap(n=>[0,1,2].map(i=>n+i))].map(async name=>{
  const img=new Image();img.src=name+'.webp';await img.decode();pictures[name]=img;
 }));
 const root=document.querySelector('main');
@@ -855,6 +908,8 @@ let awards=[];
 function render(){
  if(!$('book').hidden){
   const time=performance.now()/1000;
+  if(time-lastBook<1/30)return;lastBook=time;
+  if(!$('sea').hidden)mapLife(time);
   ($('sea').hidden?portraits:tokens).forEach((p,i)=>portrait(p,i,i&&!pair,time));
   return
  }
@@ -870,11 +925,9 @@ function podium(){
   pod.save();pod.translate(center,0);pod.textAlign='center';
   pod.fillStyle=id===2?'#176362':'#a03043';pod.fillRect(-198,173,396,59);
   pod.fillStyle='white';pod.font='bold 27px Georgia';
-  pod.fillText((awards.length===1?'Smilla':'Spelare '+id)+' · '+seconds(time),0,211);
+  pod.fillText(names[pilots[id-1]]+' · '+seconds(time),0,211);
   pod.translate(0,113-bounce);pod.rotate(.11*Math.sin(age*8+i));
-  const h=134,w=h*pictures.smilla.width/pictures.smilla.height;
-  pod.drawImage(id===2?kotte.smilla:pictures.smilla,-w/2,-85,w,h);
-  pod.drawImage(porcelain[skin],-44,-1,88,57);
+  drawCrew(pod,pilots[id-1],skin,.37,age);
   if(first){pod.fillStyle='#bd791c';pod.font='42px Georgia';pod.fillText('✦',102,-34)}
   pod.restore()
  })
@@ -908,7 +961,7 @@ function finishRace(){
  $('medal').hidden=false;
  $('medal').textContent=(photo?'Målfoto · ':'')+title+(delta?' · '+seconds(Math.abs(delta)/1000):'');
  result.textContent=pair?'1 · '+seconds(a.time)+'　✦　2 · '+seconds(b.time):tracks[course]+' · '+seconds(a.time)+(fresh?' · Rekord!':'');
- $('details').textContent=prize?'Nytt i porslinsskåpet · '+outfits[course+1]:pair?(usedAssist?'Auto · inget rekord sparas':'Samma kopp · '+tracks[course]):a.stats();
+ $('details').textContent=prize?'Ny medalj · '+tracks[course]:pair?(usedAssist?'Auto · inget rekord sparas':'Samma kopp · '+tracks[course]):a.stats();
  $('next').textContent='➜';
  party=performance.now();podium()
 }
@@ -1109,7 +1162,7 @@ function startingGrid(){
  c.restore();x=old;
  c.save();c.textAlign='center';
  badge(W/2-195,38-offset,390,60);
- label(pair?(id===2?'Kotte':'Smilla')+' · '+(id===1?'W / D / X':'↑ / ← / →'):tracks[course],W/2,78-offset,32);
+ label(pair?(names[pilots[id-1]])+' · '+(id===1?'W / D / X':'↑ / ← / →'):tracks[course],W/2,78-offset,32);
  dot(W/2,172,46,id===1?'#a33243':'#14666b');
  label(countdown>1.8?'✦':String(Math.ceil(countdown/.6)),W/2,193,58,'#fff8df');
  badge(W/2-240,460,480,50);
@@ -1234,11 +1287,11 @@ function silk(p,neck){
    a-=len*Math.cos(angle);b+=len*Math.sin(angle);path.lineTo(a,b);rim.lineTo(a,b-2+Math.sin(i*.65+(reduced.matches?0:t*7))*1.6)
   }
   c.save();c.lineJoin='round';c.lineCap='round';
-  for(const [width,shade] of [[11,outfit?'#33254a':'#861d22'],[8,id===2?'#146fb0':(j?'#bd2521':'#e73527')],[2,outfit?'#ffebc1':'#ff8360']]){
+  for(const [width,shade] of [[11,outfit?'#33254a':'#861d22'],[8,colors[pilots[id-1]]],[2,outfit?'#ffebc1':'#ff8360']]){
    c.lineWidth=width;c.strokeStyle=shade;c.stroke(width===2?rim:path)
   }
   c.restore();
-  for(let k=-1;k<=1;k++){c.beginPath();c.moveTo(a,b+3*k);c.lineTo(a-6,b+4*k);c.lineWidth=1.6;c.strokeStyle=id===2?'#114788':'#ac2120';c.stroke()}
+  for(let k=-1;k<=1;k++){c.beginPath();c.moveTo(a,b+3*k);c.lineTo(a-6,b+4*k);c.lineWidth=1.6;c.strokeStyle=colors[pilots[id-1]];c.stroke()}
  }
 }
 function spray(){
@@ -1286,7 +1339,7 @@ function pose(dt){
  pan+=((340-y)*.062-pan)*smooth;
 }
 function art(name,a,b,height,angle=0,anchor=.5){
- const image=name==='china'?porcelain[outfit]:(id===2&&kotte[name]||pictures[name]),w=height*image.width/image.height;
+ const image=name==='china'?porcelain[outfit]:pictures[name],w=height*image.width/image.height;
  c.save();c.translate(a,b);c.rotate(angle);
  c.drawImage(image,-w*anchor,-height/2,w,height);c.restore()
 }
@@ -1294,20 +1347,13 @@ function smilla(){
  const p=puppet,still=reduced.matches;
  const sink=still?0:p.sink.angle;
  const lean=still?0:p.head.angle+.32*clamp((x-finish+170)/170,0,1);
- const neck=-47+sink;
- c.save();c.translate(-16,-23);c.rotate(still?0:p.tail.angle);
- art('tail',-15,-22,73,-.08,.67);c.restore();
- c.save();c.translate(2,-13);c.scale(1+sink*.008,1-sink*.019);
- art('body',1,-23,56,lean*.55);c.restore();
- silk(p,neck);
- c.save();c.translate(13+(still?0:14*clamp((x-finish+170)/170,0,1)),neck-18);c.rotate(lean-.08);
- art('head',0,0,49);
- if(!reduced.matches && (t%3.1<.12||t-impact<.15||boost>1.3)){
-  c.strokeStyle='#ae5b28';c.lineWidth=7;c.beginPath();c.moveTo(6,1);c.lineTo(13,2);c.stroke();
-  c.strokeStyle='#492115';c.lineWidth=2;c.beginPath();c.moveTo(6,3);c.quadraticCurveTo(10,0,14,3);c.stroke()
- }
- c.restore();
- art('china',-5,-3,50,-.015);
+ const pilot=pilots[id-1],animal=drivers[pilot];
+ silk(p,-46+sink);
+ c.save();c.translate(2,-21+sink);c.rotate(lean*.65);
+ c.scale(1+sink*.007,1-sink*.015);
+ const w=73*animal.width/animal.height;
+ c.drawImage(animal,-w/2,-69,w,73);c.restore();
+ art('china',-5,-3,53,-.015)
 }
 function scenery(){
  const img=[pictures.morning,pictures.coast,pictures.dusk][course];
@@ -1509,7 +1555,7 @@ function render(){
 
  if(pair){
   c.save();c.textAlign='center';
-  const tag=id===1?90:W-90;badge(tag-70,12,140,48);label((id===1?'Smilla':'Kotte')+(assisted[id-1]?' ✦':''),tag,45,24,id===1?'#ab3243':'#116467');
+  const tag=id===1?90:W-90;badge(tag-70,12,140,48);label((names[pilots[id-1]])+(assisted[id-1]?' ✦':''),tag,45,24,id===1?'#ab3243':'#116467');
   for(let n=0;n<2;n++)dot(tag-14+n*28,77,9,wins[id-1]>n?'#ffcd42':'#43294399');
   if(player.finish<Infinity&&lanes.some(l=>!l.done)){badge(W/2-175,H/2-35,350,70);label('I mål · '+seconds(player.finish),W/2,H/2+10,32)}
   c.restore()
@@ -1521,47 +1567,88 @@ return {render,resize,step,cancel,say,canvas,skin:outfit,
  state:()=>({x,y,t,held,drift,stock,charge,boost,tricks,boosts,sugar,flip,gate,bonuses:player.bonuses,near:near(),tea:tea(x+70),high:high(x+70),v,land,elapsed:puppet.elapsed})
 }
 }
-// Cache Kotte's grey coat and blue scarf once for the shelf, race and podium.
-const kotte={};
-function coat(){
- for(const key of ['body','head','tail','smilla']){
-  const src=pictures[key],dst=document.createElement('canvas');
-  dst.width=src.width;dst.height=src.height;
-  const ctx=dst.getContext('2d');ctx.drawImage(src,0,0);
-  const bitmap=ctx.getImageData(0,0,dst.width,dst.height),pixels=bitmap.data;
-  for(let i=0;i<pixels.length;i+=4){
-   const r=pixels[i],g=pixels[i+1],b=pixels[i+2],grey=.42*r+.46*g+.12*b;
-   if(r>g*1.65&&b>g*.7){pixels[i]=b;pixels[i+1]=r*.59;pixels[i+2]=r}
-   else{pixels[i]=grey*1.03;pixels[i+1]=grey;pixels[i+2]=grey*.96}
-  }
-  ctx.putImageData(bitmap,0,0);kotte[key]=dst
+const ocean=$('life'),seaCtx=ocean.getContext('2d');
+let focusX=0,focusY=0,lastPaint=0,lastBook=0;
+function mapLife(time){
+ if(time-lastPaint<1/30)return;
+ const dt=Math.min(.1,time-lastPaint);lastPaint=time;
+ const still=reduced.matches,t=still?0:time;
+ const target=[-1,0,1][course];
+ focusX+=((still?0:target)-focusX)*(still?1:1-Math.exp(-dt*5));
+ focusY=still?0:Math.sin(t*.62);
+ const dx=focusX*16+focusY*3;
+ $('panorama').style.transform='translate('+(-dx/12)+'%,'+focusY*.38+'%) scale(1.04)';
+ const g=seaCtx;
+ g.clearRect(0,0,1200,675);
+ function sprite(name,x,y,h,angle=0){
+  const pic=pictures[name],w=h*pic.width/pic.height;
+  g.save();g.translate(x,y);g.rotate(angle);g.drawImage(pic,-w/2,-h/2,w,h);g.restore()
  }
+ // Distant cloud banks, passing gulls, foreground foliage.
+ g.globalAlpha=.5;
+ for(let j=0;j<4;j++)sprite('cloud'+(j%3),(j*419+t*8)%1580-165-dx*.4,140+j%2*103,75);
+ g.globalAlpha=1;
+ const flight=t*63%1420-80;
+ for(let i=0;i<3;i++)sprite('gull',flight-i*40-dx*1.6,198+i*16+28*Math.sin(t+i*.4),22+i*3,.16*Math.sin(t*5+i));
+ g.save();g.translate(-dx,focusY*2.5);
+ g.globalCompositeOperation='screen';
+ const beam=g.createRadialGradient(560,217,0,560,217,255);
+ beam.addColorStop(0,'#fff6b8bf');beam.addColorStop(1,'#ffec8c00');
+ g.fillStyle=beam;g.beginPath();g.moveTo(560,217);
+ g.arc(560,217,255,.4*Math.sin(t*1.6)-.12,.4*Math.sin(t*1.6)+.12);g.fill();
+ for(let i=0;i<36;i++){
+  const a=90+i*139%1010,b=535+i*43%135,r=Math.max(0,Math.sin(t*2.4+i))*5;
+  g.fillStyle='#fffae5';g.fillRect(a-r,b,r*2,1.8);g.fillRect(a,b-r,1.5,r*2)
+ }
+ g.restore();
+ if(!still)for(let j=0;j<14;j++){
+  const age=(t+j*.033)%5.2;
+  if(age>1.3)continue;
+  const x=1060-dx+age*(j-7)*10,y=217-265*age+207*age*age;
+  g.fillStyle='#c4f6ff';g.beginPath();g.ellipse(x,y,3,6,age,0,7);g.fill()
+ }
+ sprite('bloom0',48-dx*3,650+focusY*9,155,.12*focusY);
+ sprite('bloom2',1184-dx*3,630+focusY*8,170,-.09*focusY)
 }
+function spring(node){
+ if(reduced.matches||!node)return;
+ const start=performance.now();
+ node.rebound=start;
+ function rebound(now){
+  if(node.rebound!==start)return;
+  const t=Math.max(0,(now-start)/380);
+  if(t>=1||reduced.matches){
+   node.style.scale=node.style.translate=node.style.rotate='';
+   return
+  }
+  const bounce=Math.cos(3*Math.PI*t)*(1-t)**1.5;
+  node.style.scale=(1-.09*bounce)+' '+(1+.09*bounce);
+  node.style.translate='0 '+(6*bounce-4*Math.sin(Math.PI*t))+'%';
+  node.style.rotate=(-5*Math.sin(2*Math.PI*t)*(1-t))+'deg';
+  requestAnimationFrame(rebound)
+ }
+ requestAnimationFrame(rebound)
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(!b||b.disabled)return;
+ spring(b.classList.contains('island')?b.firstChild:b);
+ if(b.closest('#break')||b.closest('#controls')||b===back)audio.play(['tap'])
+},true);
 let blue=read('blue',1);
 if(!Number.isInteger(blue)||!outfits[blue]||blue<0)blue=1;
 function portrait(canvas,id,empty,time){
- const ctx=canvas.getContext('2d'),skin=id?blue:outfit,images=id?kotte:pictures;
+ const ctx=canvas.getContext('2d');
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,480,420);
  ctx.save();ctx.translate(240,263);ctx.scale(id?-1:1,1);
- function draw(img,x,y,h,r=0){
-  const w=h*img.width/img.height;ctx.save();ctx.translate(x,y);ctx.rotate(r);
-  ctx.drawImage(img,-w/2,-h/2,w,h);ctx.restore()
- }
- const u=reduced.matches?0:time+id;
- ctx.fillStyle="#f8d994";ctx.beginPath();ctx.ellipse(0,128,172,18,0,0,7);ctx.fill();
- if(!empty){
-  draw(images.tail,-78,-121,208,.09*Math.sin(u*2.7));
-  draw(images.body,-5,-91,171);
-  ctx.strokeStyle=id?'#1a78ad':'#c92b24';ctx.lineCap='round';ctx.lineWidth=19;
-  ctx.beginPath();ctx.moveTo(63,-119);ctx.bezierCurveTo(-31,-102,-82,-171+14*Math.sin(u*4),-195,-122+16*Math.sin(u*4));ctx.stroke();
-  const y=-177+5*Math.sin(u*3);
-  draw(images.head,40,y,140,.07*Math.sin(u*2));
-  if(!reduced.matches&&u%3.8<.12){
-   ctx.fillStyle=id?'#998f82':'#ce742f';ctx.beginPath();ctx.ellipse(70,y+2,18,14,0,0,7);ctx.fill();
-   ctx.strokeStyle='#46271e';ctx.lineWidth=5;ctx.beginPath();ctx.arc(70,y-7,14,.4,2.7);ctx.stroke()
-  }
- }
- draw(porcelain[skin],-20,29,201);ctx.restore()
+ ctx.fillStyle='#ffde8c';ctx.beginPath();ctx.ellipse(0,128,172,18,0,0,7);ctx.fill();
+ drawCrew(ctx,pilots[id],id?blue:outfit,1,time+id,empty);
+ ctx.restore()
+}
+function swapDriver(id,dir){
+ pilots[id]=(pilots[id]+dir+4)%4;
+ save('pilot'+id,pilots[id]);spring(portraits[id].parentNode);
+ portraits[id].parentNode.setAttribute('aria-label','Byt figur · '+names[pilots[id]])
 }
 const portraits=[],tokens=[];
 function button(parent,cls,text,name,click){
@@ -1569,27 +1656,29 @@ function button(parent,cls,text,name,click){
  node.setAttribute('aria-label',name);node.onclick=click;parent.append(node);return node
 }
 function changeSkin(id,dir){
- const choices=outfits.map((_,i)=>i).filter(i=>earned(i)||i===1);
+ const choices=outfits.map((_,i)=>i);
  const current=id?blue:outfit;
  const index=choices[(choices.indexOf(current)+dir+choices.length)%choices.length];
  if(id)blue=index;else outfit=index;
- save(id?'blue':'outfit',index)
+ save(id?'blue':'outfit',index);spring(portraits[id].parentNode)
 }
 function join(value){
  $('seats').lastChild.classList.toggle('arrive',value&&!pair);
  if(pair!==value)$('players').click();
- for(const b of $('seats').lastChild.querySelectorAll('.arrow,.remove'))b.hidden=!pair;
+ for(const b of $('seats').lastChild.querySelectorAll('.arrow,.remove,.facepick'))b.hidden=!pair;
  $('seats').querySelector('.join').hidden=pair;
  tokens[1].hidden=!pair;
- portraits[1].parentNode.setAttribute('aria-label',pair?'Byt Kottes kopp':'Lägg till Kotte')
+ portraits[1].parentNode.setAttribute('aria-label',pair?'Byt figur · '+names[pilots[1]]:'Lägg till Kotte')
 }
 function setupBook(){
- coat();
+
  for(let id=0;id<2;id++){
   const seat=document.createElement('div');seat.className='seat';$('seats').append(seat);
-  const frame=button(seat,'portrait','','Byt Smillas kopp',()=>id&&!pair?join(true):changeSkin(id,1));
+  const frame=button(seat,'portrait','','Byt figur · '+names[pilots[id]],()=>id&&!pair?join(true):swapDriver(id,1));
   const pic=document.createElement('canvas');pic.width=480;pic.height=420;frame.append(pic);portraits.push(pic);
   const token=pic.cloneNode();tokens.push(token);$('travelers').append(token);
+  button(seat,'facepick','‹','Föregående figur',()=>swapDriver(id,-1));
+  button(seat,'facepick forward','›','Nästa figur',()=>swapDriver(id,1));
   button(seat,'arrow','‹','Föregående kopp',()=>changeSkin(id,-1));
   button(seat,'arrow forward','›','Nästa kopp',()=>changeSkin(id,1));
   if(id){
@@ -1607,11 +1696,11 @@ function setupBook(){
 }
 function destination(i){
  course=i;scores();
- const [left,top]=[[17,68],[49,85],[75,60]][i];
+ const [left,top]=[[18,65],[49,79],[75,59]][i];
  Object.assign($('travelers').style,{left:left+'%',top:top+'%'});
  const cleared=read(cupKey(),[]);
  Array.from($('destinations').children).forEach((b,j)=>{
-  b.setAttribute('aria-pressed',String(i===j));b.firstChild.textContent=cleared[j]?'★':'🏁'
+  b.setAttribute('aria-pressed',String(i===j));b.firstChild.textContent=cleared[j]?'★':''
  })
 }
 function showBook(map){
