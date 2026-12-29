@@ -19,15 +19,6 @@ with sync_playwright() as pw:
   return blinkAt(i,t+.09)===1 && blinkAt(i,t+.6)===0 &&
     (blinkAt(i,t+.36)===1)===(i===2)
  })""")
- p.emulate_media(reduced_motion='reduce')
- assert p.evaluate("""drivers.every((_,i)=>{
-  function frame(t){
-   const el=document.createElement('canvas'),ctx=el.getContext('2d');
-   ctx.translate(150,145);actor(ctx,i,130,t,t,1,true);return el.toDataURL()
-  }
-  return frame(.1)===frame(.7)
- })""")
- p.emulate_media(reduced_motion='no-preference')
  p.tap('.remove');assert p.evaluate('!pair')
  p.tap('#travel');p.locator('.island').nth(2).tap()
  assert p.evaluate('course===2')
@@ -113,6 +104,7 @@ with sync_playwright() as pw:
     racers.forEach((lane,i)=>{
      if(lane.done)return;
      const s=lane.state(),policy=i?b:a;
+     if(s.t>0&&s.riding!==(s.near&&!s.flip))throw Error("tea contact");
      const drift=policy===1&&s.near&&!s.flip&&s.land<=0&&s.charge<.56;
      signal(i?'ArrowUp':'KeyW',policy!==0&&s.y+s.v*.23>(policy===2?s.high:s.tea));
      signal(i?'ArrowLeft':'KeyD',drift);
@@ -151,6 +143,14 @@ with sync_playwright() as pw:
  p.tap('#gear');p.tap('#map');p.locator('#atlas button').nth(1).tap();p.tap('#action')
  assert p.evaluate('course===1')
  p.emulate_media(reduced_motion='reduce')
+ p.wait_for_function('reduced.matches')
+ assert p.evaluate("""drivers.every((_,i)=>{
+  function frame(t){
+   const el=document.createElement('canvas'),ctx=el.getContext('2d');
+   ctx.translate(150,145);actor(ctx,i,130,t,t,1,true);return el.toDataURL()
+  }
+  return frame(.1)===frame(.7)
+ })""")
  p.tap('#kind')
  p.locator('#cups button').first.tap()
  p.keyboard.down('Space')
