@@ -279,6 +279,17 @@ main button:not(.portrait,.island),#controls button,#tools button,#break button,
  #hands button[aria-pressed=false] span{display:inline-block;animation:beckon .84s ease-in-out infinite alternate}
  @keyframes beckon{to{translate:0 -8%;scale:1.06}}
 }
+.finished #crest,.finished>small,.finished #result{display:none}
+#tableau{width:min(46em,100%,111vmin);position:relative;margin:auto}
+#tableau #stage{width:100%;max-width:100%;height:auto}
+#tableau button{position:absolute;top:8%;height:76%;min-height:44px;width:39%;background:transparent!important;box-shadow:none!important;border:none!important;left:1%;margin:0;padding:0}
+#tableau #toast{left:40%;width:20%;min-width:44px}
+#tableau #friendSeat{left:60%}
+#tableau button:focus-visible{outline:3px dashed gold;outline-offset:-4px}
+.finished #summary p{margin:.25em}
+.finished #summary #details{font-size:.92em}
+.finished #summary button:not(#tableau button){min-width:54px}
+@media(max-height:460px),(max-width:460px){.finished #tableau{width:min(94vmin,98%)}.finished{padding:.35em}.finished #medal,.finished #series{margin:.16em}}
 </style>
 <main><canvas id=left data-action=up1 width=1120 height=630></canvas><canvas id=right data-action=up2 hidden></canvas><div id=wide><canvas></canvas></div><div hidden id=bond></div>
 <div hidden id=hands><button aria-label="Spelare ett redo"><span>☝</span></button><button aria-label="Spelare två redo"><span>☝</span></button></div><button hidden id=back aria-label="Paus"></button><div hidden id=controls><div><button data-action=slide1 id=slide aria-label="Sladda">Sladda</button><button data-action=rush1 id=rush aria-label="Turbo">Turbo 0/3</button></div><div class=second><button data-action=slide2 id=slide2 aria-label="Sladda">Sladda</button><button data-action=rush2 id=rush2 aria-label="Turbo">Turbo 0/3</button></div></div>
@@ -301,7 +312,7 @@ main button:not(.portrait,.island),#controls button,#tools button,#break button,
 <p id=result>Turkos väg ger fart. Samla socker i teet. Undvik röda ringar.</p>
 <p id=prompt>VÄLJ KOPP FÖR ATT STARTA</p>
 <div id=cups><button>A · Lätt</button><button>B · Studsig</button><button>C · Tung</button></div>
-<div id=summary><canvas id=stage width=840 height=232 aria-label="Målgång"></canvas><p id=details></p><p id=tip></p>
+<div id=summary><div id=tableau><canvas id=stage width=840 height=320 aria-label="Tekalas"></canvas><button id=cake aria-label="Smaka på bakverken"></button><button id=toast aria-label="Skåla tillsammans"></button><button id=friendSeat aria-label="Bjud din kompis på fika"></button></div><p id=details></p><p id=tip></p>
 <div hidden id=series></div><button id=again aria-label="Kör igen">↻</button><button id=next aria-label="Nästa">➜</button><button id=home aria-label="Banor">🏝</button></div>
 <div id=tools><button id=map>Karta</button><button id=cabinet>Porslinsskåp</button><button id=volume></button><button id=music></button><button id=how>Så spelar du</button></div></div><div hidden id=guide><p>Håll på banan för att stiga, släpp för att dyka.<br>Två spelare · välj Auto i pausmenyn för automatisk sladd och turbo.<br>Håll Sladda i teet och släpp för ett trick. Tre sockerbitar ger turbo.</p>
 <small>1 · W ELLER MELLANSLAG / D / X　 2 · ↑ / ← / →<br>STIG / SLADDA / TURBO　 P · PAUS</small><p><button id=helpBack>Tillbaka</button></p></div><div id=room hidden>
@@ -320,6 +331,7 @@ main button:not(.portrait,.island),#controls button,#tools button,#break button,
 <div id=break hidden><div><h2>En liten tepaus</h2><p id=assist><button id=assist1></button><button id=assist2></button></p><div id=extras hidden><button id=hand0 aria-label="Flytta vänster knappar">↕ 1</button><button id=wind>≈ Medvind</button><button id=cam>◫ Kamera</button><button id=hand1 aria-label="Flytta höger knappar">2 ↕</button></div><div id=autoHint>Tryck ⚡ för turbo · håll för bus · ↝ skyddar</div>
 <button id=resume aria-label="Fortsätt">▶</button><button id=restart aria-label="Kör om">↻</button><button id=exit aria-label="Banor">🏝</button>
 <p><button id=sound></button><button id=pauseMusic></button></p></div></div></main>
+<script src="story.js"></script>
 <script>
 // Expand the world around the design rectangle, preserving its aspect ratio.
 function landscapeSize(w,h,designWidth,designHeight) {
@@ -733,7 +745,7 @@ function glint(ctx,x,y,r){
  }
  ctx.closePath();ctx.fill();ctx.restore()
 }
-function actor(ctx,i,height,time,age=10,wind=0,flinch=false){
+function actor(ctx,i,height,time,age=10,wind=0,flinch=false,focus=false,glance=false){
  const img=drivers[i],profile=cast[i],s=height/img.height;
  if(reduced.matches){ctx.drawImage(img,-313.5*s,-height,img.width*s,height);return}
  const beat=time*[3,3.8,5,2.4][i];
@@ -767,6 +779,17 @@ function actor(ctx,i,height,time,age=10,wind=0,flinch=false){
  ctx.drawImage(img,0,0,314,img.height,-200,0,200.32,h);ctx.restore();
  ctx.drawImage(img,313,0,314,img.height,199.68,0,200.32,h);
  ctx.translate(0,-profile.top*400/627);
+ const [ex,ey]=profile.eye;
+ if(wind>.25||glance){
+  Story.oval(ctx,ex-22,ey+34,19+3*Math.sin(time*32)*wind,10+wind*5,'#f878536b')
+ }
+ if(focus||glance){
+  ctx.strokeStyle='#6c382d';ctx.lineCap='round';ctx.lineWidth=4;ctx.beginPath();
+  ctx.moveTo(ex-20,ey-23);ctx.quadraticCurveTo(ex,ey-(focus?22:41),ex+14,ey-(focus?15:27));ctx.stroke()
+ }
+ if(flinch||focus){
+  Story.oval(ctx,ex+43,ey+45,17,flinch?16:7,'#6d2921','#e1aa78')
+ }
  const close=flinch?1:blinkAt(i,time);
  eyelid(ctx,profile.eye,profile.fur,close);
  const farEye=profile.far;
@@ -879,7 +902,7 @@ const cups=Array.from(document.querySelectorAll('#cups button'));
 let paused=false,quiet=read('quiet',false);
 // One recording, four sixteen-second variations. Keep one voice per scene.
 function soundtrack(){
- let ctx,buffer,voice,scene=0,sprint=false,enabled=read('music',true);
+ let ctx,buffer,voice,instrument,scene=0,sprint=false,enabled=read('music',true);
  function mix(){
   if(!voice)return;
   const now=ctx.currentTime;
@@ -898,7 +921,7 @@ function soundtrack(){
   source.buffer=buffer;source.loop=true;
   source.loopStart=scene*16;source.loopEnd=Math.min(buffer.duration,scene*16+16);
   level.gain.value=0;source.connect(level).connect(ctx.destination);
-  source.start(now,source.loopStart);voice={source,level};mix()
+  instrument=orchestra(ctx,level);source.start(now,source.loopStart);voice={source,level};mix()
  }
  function unlock(){
   if(quiet||!enabled||!window.AudioContext)return;
@@ -923,6 +946,7 @@ function soundtrack(){
  document.addEventListener('keydown',unlock,true);
  document.addEventListener('visibilitychange',mix);
  return {unlock,mix,
+  note(kind){if(enabled&&!quiet&&!paused&&!document.hidden&&ctx?.state==='running')instrument?.(kind)},
   select(index){scene=index;sprint=false;start()},
   accelerate(){if(!sprint){sprint=true;mix()}},
   state(){return [scene,sprint,!!voice]}
@@ -956,7 +980,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)
 back.onclick=()=>pause(true);
 $('home').onclick=()=>showBook(true);
 const pictures={};
-const artwork=Promise.all(['morning','coast','dusk','drivers','collection','tea','spoon','sugar','balloon','whale','gull','rower',...['isle','cloud','bloom'].flatMap(n=>[0,1,2].map(i=>n+i))].map(async name=>{
+const artwork=Promise.all(['morning','coast','dusk','mouse','drivers','collection','tea','spoon','sugar','balloon','whale','gull','rower',...['isle','cloud','bloom'].flatMap(n=>[0,1,2].map(i=>n+i))].map(async name=>{
  const img=new Image();img.src=name+'.webp';await img.decode();pictures[name]=img;
 }));
 const root=document.querySelector('main');
@@ -1020,7 +1044,9 @@ function together(d,actions){
   q.wind[i]=playful()&&windHelp?clamp((behind-260)/1200,0,1):0;
   q.slip[i]=playful()&&active&&behind>42&&behind<250&&Math.abs(a.y-b.y)<85&&a.riding&&b.riding?25:0
  }
- if(!playful()||!active)return;
+ if(!active)return;
+ if(a.riding&&b.riding&&Math.floor(a.t*2)!==Math.floor((a.t-d)*2))musicPlayer.note('duet');
+ if(!playful())return;
  if(!partners()&&a.t>1&&q.lock<=0&&dist<55&&Math.abs(a.y-b.y)<58&&
     (dist>5||Math.abs(a.y-b.y)>6)){
   const dir=a.y<b.y?-1:a.y>b.y?1:Math.sign(gap);
@@ -1029,7 +1055,7 @@ function together(d,actions){
  if(!partners())return;
  if(a.riding&&b.riding)q.meter+=d/2.5;
  if(q.meter>=1){
-  q.meter=0;q.bursts++;lanes.forEach(l=>l.share(1.15));audio.play(['rush'])
+  q.meter=0;q.bursts++;musicPlayer.note("burst");lanes.forEach(l=>l.share(1.15));audio.play(['rush'])
  }
  for(let i=0;i<2;i++)if(actions.pressed.has('up'+(i+1)))q.leaps[i]=a.t;
  if(!q.wave&&Math.abs(q.leaps[0]-q.leaps[1])<.24&&a.t-Math.max(...q.leaps)<.04){
@@ -1111,6 +1137,7 @@ cups.forEach((b,i)=>b.onclick=()=>{newSeries();begin(i,false)});
 function begin(i,quick){
  audio.dry();
  $('book').hidden=true;
+ Story.secret=Story.round++%5;
  resetMatch(pair&&!quick);options();scores();
  $('autoHint').textContent=partners()?'♥ Surfa och hoppa ihop · samla varsin kakhalva':styleId===2?'Auto sköter sladd och turbo':'Tryck ⚡ för turbo · håll för bus · ↝ skyddar';
  m=i;run=true;paused=false;party=0;usedAssist=playful()&&(windHelp||partners());
@@ -1158,23 +1185,10 @@ function render(){
  }
  if(!run&&panel.classList.contains('finished'))podium()
 }
-function podium(){
- const age=reduced.matches?0:(performance.now()-party)/1000;
- pod.fillStyle='#ffedce';pod.fillRect(0,0,840,232);
- awards.forEach(({time,id,skin,first},i)=>{
-  const center=awards.length===1?420:210+420*i;
-  const bounce=first?[25,13,31,16][pilots[id-1]]*Math.abs(Math.sin(age*[7,10,8,5][pilots[id-1]])):0;
-  if(pair&&!partners())teaCup(pod,center-145,120,wins[id-1]/2*(reduced.matches?1:Math.min(1,age*1.6)));
-  pod.save();pod.translate(center,0);pod.textAlign='center';
-  pod.fillStyle=id===2?'#176362':'#a03043';pod.fillRect(-198,173,396,59);
-  pod.fillStyle='white';pod.font='bold 27px Georgia';
-  pod.fillText(names[pilots[id-1]]+' · '+seconds(time),0,211);
-  pod.translate(0,113-bounce);pod.rotate(.11*Math.sin(age*8+i));
-  drawCrew(pod,pilots[id-1],skin,.37,age+id,first?age%1.7:age);
-  if(first){pod.fillStyle='#bd791c';pod.font='42px Georgia';pod.fillText('✦',102,-34)}
-  pod.restore()
- })
-}
+$('cake').onclick=()=>Picnic.tap(0);
+$('friendSeat').onclick=()=>Picnic.tap(1);
+$('toast').onclick=()=>Picnic.tap(2);
+function podium(){Picnic.paint()}
 function finishRace(){
  const [a,b]=lanes,times=lanes.map(l=>l.time);
  const delta=pair?Math.round(a.time*1000)-Math.round(b.time*1000):0;
@@ -1212,7 +1226,7 @@ function finishRace(){
  $('details').textContent=prize?'Ny medalj · '+tracks[course]:pair?(usedAssist?'Auto · inget rekord sparas':'Samma kopp · '+tracks[course]):a.stats();
  if(pair)$('details').textContent=awards.map((a,i)=>(i+1)+' · '+a.diploma).join('　•　')+(usedAssist&&!team?' · Utan tidsrekord':'');
  $('next').textContent='➜';
- party=performance.now();podium()
+ party=performance.now();Picnic.reset();podium()
 }
 function seconds(s){return s.toFixed(3).replace('.',',')+' s'}
 
@@ -1552,7 +1566,7 @@ function update(d){
    if(!flip)land=.85
  }
  if(land>0&&near()){
-  impact=t;land=0;tricks++;chain++;boost=Math.max(boost,.8);stock=Math.min(6,stock+1);
+  musicPlayer.note('land');impact=t;land=0;tricks++;chain++;boost=Math.max(boost,.8);stock=Math.min(6,stock+1);
   say('Mjuk landning ×'+chain);cue(['pop'])
  }else if(land<=0&&land>-d)chain=0;
  const spoon=1350+spring*1950;
@@ -1568,7 +1582,10 @@ function update(d){
   const cookie=2050+Math.max(0,Math.ceil((x-2100)/3000))*3000;
   if(Math.hypot(cookie-x,tea(cookie)-y)<50){match.pieces[id-1]=true;cue(['full']);say('♥ ◉')}
  }
- if(!riding&&near()&&!flip)splashes++;
+ if(!riding&&near()&&!flip){splashes++;musicPlayer.note('pluck')}
+ if(pair&&match.linked&&(id===1?match.gap<0:match.gap>0)&&lanes[2-id].state().flip>.61)puppet.head.speed-=.36;
+ if(previousX<Story.marks[course]&&x>=Story.marks[course])musicPlayer.note(['pour','spoon','stars'][course]);
+ if(flip>.618&&flip<.64)musicPlayer.note('flute');
  if(!near())airtime+=d;
  trackRace(d,previousX);surfFeedback(d);pose(d);
  lap++;
@@ -1627,7 +1644,7 @@ function animate(dt){
   for(let i=0;i<strip.length;i++){
    const u=i/strip.length;
    const curl=flip?Math.sin(flip*Math.PI/.64)*u*1.6:0;
-   const flutter=Math.sin(t*12-i*.68+j)*(.24+.27*u)+curl;
+   const flutter=Math.sin(t*[12,9,15,7][pilots[id-1]]-i*.68+j)*(.24+.27*u)+curl;
    const target=.4*last+.6*(v*.0011+p.pitch.angle+flutter+(j?1:-1)*.125);
    springTo(strip[i],target,27-i*.6,.77,dt);last=strip[i].angle
   }
@@ -1674,7 +1691,7 @@ function depth(close){
    c.save();c.globalAlpha=alpha;
    c.translate(a,base+vertical*rate+(close?0:Math.sin(i*4)*14));
    c.scale(i%2?-1:1,1);
-   if(close){c.rotate(.018*Math.sin(tick*2+i));c.translate(0,still||!run?0:Math.max(0,screenY(y)-477)*.54)}
+   if(close){c.rotate(.018*Math.sin(tick*2+i)+(still?0:.19*Math.exp(-Math.abs(a-210)/132)*(run?1:0)));c.translate(0,still||!run?0:Math.max(0,screenY(y)-477)*.54)}
    c.drawImage(img,-w/2,-h,w,h);c.restore()
   }
  }
@@ -1687,12 +1704,18 @@ function depth(close){
 }
 
 let picked=-10;
-let impact=-10,launch=-10,zoom=1,pan=0,clock=0;
+let impact=-10,launch=-10,zoom=1,pan=0,clock=0,tilt=0;
 function pose(dt){
  const smooth=1-Math.exp(-dt*8);
  animate(dt);
- zoom+=((boost?.955:x>finish-400?1.06:1)-zoom)*smooth;
- pan+=((340-y)*.062-pan)*smooth;
+ const emphasis=Math.max(0,1-Math.abs(x-Story.marks[course])/1080);
+ const jump=flip?Math.sin(flip*Math.PI/.64):0;
+ const ahead=tea(x+205)-tea(x);
+ const settle=Math.max(0,1-(t-impact)/.28);
+ const scale=Story.detail;
+ zoom+=((x>finish-400?1.06:1-.045*!!boost)-.058*jump*scale-.055*emphasis+.028*settle-zoom)*smooth;
+ tilt+=((boost?.009:0)*Math.sign(ahead)*scale-tilt)*smooth;
+ pan+=((340-y)*.062-clamp(ahead*.086,-15,15)*scale-pan)*smooth;
 }
 function art(name,a,b,height,angle=0,anchor=.5){
  const image=name==='china'?porcelain[outfit]:pictures[name],w=height*image.width/image.height;
@@ -1708,7 +1731,12 @@ function smilla(){
  c.save();c.translate(2,-21+sink);c.rotate(lean*.65);
  c.scale(1+sink*.007,1-sink*.015);
  c.translate(0,4);
- actor(c,pilot,73,clock+id,t-impact,p.wind,t-player.bump<.16);
+ const glance=pair&&run&&match.linked&&(id===1?match.gap<0:match.gap>0)&&Math.sin(clock*2.7+id)>.41;
+ if(!still){
+  c.rotate((charge>.35?.16:0)+(glance?-.17:0)+.07*Math.sin(flip*Math.PI/.64));
+  if(glance)c.scale(-1,1)
+ }
+ actor(c,pilot,73,clock+id,Math.min(t-impact,t-launch),p.wind,t-player.bump<.16,charge>.35,glance);
  c.restore();
  art('china',-5,-3,53,-.015)
 }
@@ -1732,11 +1760,14 @@ function scenery(){
  }else{
   const a=W*.68-x*.032,b=167-offset*.4+float*10;
   const sneeze=Math.max(0,1-Math.abs(tick%8-5)*3);
+  c.save();
+  c.globalAlpha=clamp((Math.abs(x-Story.marks[2])-1020)/400,0,1);
   art('whale',a,b-11*sneeze,220,float*.04-sneeze*.06);
   for(let j=0;j<15;j++){
    const k=(tick%8-4.9-j*.035);
    if(k>0&&k<1.6)sparkle(a-80+k*(j-7)*12,b-26-160*k+84*k*k,7-k*4,'#ffef9c')
   }
+  c.restore()
  }
  for(let j=0;j<38;j++){
   let a=(W*10+137*j-x*.051)%W,b=(j*167)%H-offset+Math.sin(j+tick)*9;
@@ -1843,15 +1874,20 @@ function sparkle(a,b,r,color){
 }
 const screenY=n=>181+(n-90)*.79;
 function ribbon(){
- const img=pictures.tea;
+ const img=pictures.tea,sky=Story.sky[course];
  // Each short segment follows the same centre line as the physics.
- for(let i=-24;i<W*1.1;i+=8){
-   const u=i+x-210,b=screenY(tea(u)),slope=(screenY(tea(u+8))-b)/8;
-   const f=((u+400+60*t)%1000)/1000;
+ for(let i=-36;i<W*1.2;i+=12){
+   const u=i+x-210,b=screenY(tea(u)),slope=(screenY(tea(u+12))-b)/12;
+   const f=((u+400+[47,98,33][course]*t)%1000)/1000;
    c.save();c.transform(1,slope,0,1,i,b);
-   c.drawImage(img,Math.min(f,.99)*img.width,0,img.width*.0085,img.height,0,-13,8.5,61);
+   c.globalAlpha=.91;
+   c.drawImage(img,Math.min(f,.987)*img.width,0,img.width*.0125,img.height,0,-13,12.5,61);
+   c.globalAlpha=.21;
+
+   c.scale(1,-1);c.drawImage(sky,(.46+.33*Math.sin(u*.0017+t*.27))*sky.width,0,3,sky.height,0,-38,12.5,31);
    c.restore()
  }
+ Story.liquid(c,W,x,t,course,dx=>screenY(tea(x+dx)),riding,reduced.matches);
  // Honey swirls travel with the tea, independently of the camera.
  const flow=reduced.matches?0:t;
  for(let i=0;i<W/160+1;i++){
@@ -1874,6 +1910,9 @@ function racing(){
   if(a<x-600||a>x+W+300)continue;
   c.save();c.translate(a-x+210,screenY(tea(a))+19);const age=t-launch;
   c.rotate(-.27+(reduced.matches?0:.46*Math.sin(age*27)*Math.exp(-age*5)));
+  if(course===1&&a===Story.marks[1]){
+   c.rotate(reduced.matches?0:-.29*Math.exp(-Math.abs(x-a)/145));c.scale(1.95,1.95)
+  }
   c.drawImage(pictures.spoon,-252,-29,314,63);c.restore()
  }
  if(ttl>0){
@@ -1924,8 +1963,9 @@ function render(other){
  c.save();
  if(!reduced.matches){
   const shake=4*Math.sin((t-impact)*47)*Math.exp(-12*(t-impact));
-  c.translate(210-(1-zoom)*300,315+pan+shake);c.scale(zoom,zoom);c.translate(-210,-315)
+  c.translate(210-(1-zoom)*300,315+pan+shake);c.rotate(tilt);c.scale(zoom,zoom);c.translate(-210,-315)
  }
+ Story.spectacle({c,W,H,offset,x,t,course,art,star:sparkle,line:dx=>screenY(tea(x+dx)),still:reduced.matches,impact,ride:riding,view:screenY(y)});
  ribbon();if(advanced)sideStream();wake();guides();
  if(advanced)surprises();
  for(let a=450;a<finish;a+=480)if(!seen.has(a)){
@@ -2153,6 +2193,11 @@ function showBook(map){
 }
 document.querySelectorAll('#cups button').forEach(b=>b.disabled=true);
 artwork.then(()=>{
+ Story.sky=[pictures.morning,pictures.coast,pictures.dusk].map(img=>{
+  const sky=document.createElement('canvas');sky.width=256;sky.height=32;
+  sky.getContext('2d').drawImage(img,0,img.height*.16,img.width,img.height*.41,0,0,256,32);
+  return sky
+ });
  paintSets();
  document.querySelectorAll('#cups button').forEach(b=>b.disabled=false);
  setupBook();menu();showBook(false);render();createLoop({update:tick,render,rate:()=>slowTicks>0 ? .4 : 1}).start()

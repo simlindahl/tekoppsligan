@@ -32,7 +32,7 @@ with sync_playwright() as pw:
  def shot(n):
   if os.getenv('SHOTS'):p.screenshot(path='/tmp/tea'+str(n)+'.jpg')
  p.wait_for_function("document.querySelectorAll('#cups button:enabled').length===3")
- assert p.evaluate("Object.values(pictures).filter(i=>i.naturalWidth>0).length===21")
+ assert p.evaluate("Object.values(pictures).filter(i=>i.naturalWidth>0).length===22")
  p.wait_for_timeout(450)
  for i in [2,1,0]:
   p.locator('#chart button').nth(i).tap()
@@ -213,11 +213,16 @@ with sync_playwright() as pw:
    for(let f=0;f<8000&&run;f++)steer();
    report.push([match.bursts,match.pieces,$('medal').textContent])
   }
-  return report
+  course=2;return report
  }""")
  for i in range(3):
   assert outcomes[2*i]==[i,True,0],outcomes
   bursts,pieces,medal=outcomes[2*i+1]
   assert bursts>0 and all(pieces) and 'Kompisguld' in medal,outcomes
+ for button in ['cake','friendSeat','toast']:
+  p.tap('#'+button)
+ assert p.evaluate("!run&&panel.classList.contains('finished')")
+ p.tap('#again')
+ assert p.evaluate('waiting()')
  assert not errors,errors
  b.close()

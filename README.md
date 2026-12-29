@@ -1,5 +1,23 @@
 # Tekoppsligan · Smillas skärgårdscup
 
+## Premium Labs LIX–LXVI · En levande sagovärld
+
+Himlen speglas i teet. Mjölkstrimmor, krusningar, blommor och strandens åskådare reagerar på färden. Spana efter tekannan i Molnsundet, den stora sockerskeden i Skedviken och valens stjärnfontän i Valens afton. Scenerna följer befintliga backar och hopp. De ändrar inte kollisioner, styrning eller banlängder. Små överraskningar växlar mellan loppen.
+
+Musikreglaget styr också korta syntetiserade instrumentfraser. Gemensam surf ger ett extra stämspel. På tekalaset kan ni trycka på fikabrödet, figurerna och hjärtat för att skåla. Resultat och revansch finns direkt.
+
+### Jämförelse
+
+Kör `python tests/story.py http://localhost:8123` med Playwright mot en server för game. Samma styrpolicy per bana, 1024 × 768 och 110 mätbilder runt de tre scenerna. Detaljnivå 2 ger dubbelt så många strimmor och partiklar i sockermolnet och stjärnfontänen samt kraftigare kamerarörelse. Tid för att rita och läsa tillbaka en pixel i Chromium, median i ms.
+
+| Version | Första prov | Efter optimering, två prov |
+| --- | ---: | ---: |
+| Före ändringen | 12,70 | – |
+| Nivå 1 (vald) | 15,15 | 14,05 och 14,10 |
+| Nivå 2 | 15,80 | 15,10 och 14,30 |
+
+En mindre speglingstextur och bredare segment sänkte medianen. Nivå 1 gav lugnare kamerarörelser och lägst median. De långsammaste bilderna varierade mer, så detta ger ingen garanti om bildfrekvens på en surfplatta. Styrpolicyn gav samma tider i alla prov (88,945 / 75,933 / 77,109 s). Den söker inte optimala varvtider.
+
 ## Premium Labs LIII–LVIII · Syskonkampen
 
 Tryck på plus i skåpet. Välj ett av tre lägen längst ned till vänster på kartan. Vid start och revansch trycker båda på varsin hand (W och uppåtpil med tangentbord). Håll på din halva för att stiga även när kameran visar ett gemensamt landskap. Varje finger hör till den kontroll där det först landade.
