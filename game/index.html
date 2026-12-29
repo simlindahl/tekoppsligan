@@ -123,14 +123,24 @@ main>canvas[hidden],#controls[hidden],#controls .second{display:none}
 main.pair>canvas{position:absolute;top:0;width:50%;height:100%}
 #right{left:50%;border-left:3px solid ivory}
 .pair #back{right:50%;transform:translateX(50%);top:1%;z-index:2}
-.pair #controls{left:0;right:0;display:flex;justify-content:space-around;pointer-events:none}
-.pair #controls .second{display:block}
+.pair #controls{left:0;right:0;display:flex;pointer-events:none}
+
 #controls button{pointer-events:auto}
-.pair #controls button{min-width:6em;min-height:44px;font-size:clamp(12px,1em,23px)}
+
 #players{background:#a63447}
 #players,#kind{font-size:1.28em;padding:.5em .8em;letter-spacing:0}
 #prompt{letter-spacing:.04em}
 #stage{object-fit:contain}
+.pair #controls{justify-content:space-between;padding:0 2%;bottom:3%}
+.pair #controls>div,.pair #controls .second{display:flex;gap:8px;flex-direction:column}
+.pair #controls button{margin:0;width:clamp(86px,9vw,108px);min-width:0;min-height:clamp(48px,7vmin,64px);font-size:clamp(13px,1.8vmin,16px);padding:.4em}
+.pair #controls button{border-width:3px}
+.pair #controls .second button{border-color:#177371}
+#autoHint{display:none}.pair #autoHint{display:block;font-size:.88em;margin-bottom:.6em}#assist{display:none}.pair #assist{display:flex;justify-content:center;gap:.45em}
+#assist [aria-pressed=true]{background:#ae394b}
+#series{font:bold 1em Georgia;color:#863442;margin:.35em}
+#controls button:active{transform:translateY(2px)}
+@media(max-height:500px),(max-width:500px){.pair #controls>div:first-child{flex-direction:row}.pair #controls>div.second{flex-direction:row-reverse}}
 </style>
 <main><canvas id=left data-action=up1 width=1120 height=630></canvas><canvas id=right data-action=up2 hidden></canvas><button hidden id=back>Ⅱ Paus</button><div hidden id=controls><div><button data-action=slide1 id=slide>Sladda</button><button data-action=rush1 id=rush>Turbo 0/3</button></div><div class=second><button data-action=slide2 id=slide2>Sladda</button><button data-action=rush2 id=rush2>Turbo 0/3</button></div></div>
 <button hidden id=skip>Hoppa över</button><section><img id=crest src="smilla.webp" alt="Smilla"><small><button id=players>1 spelare ⇄</button> <button id=kind>Äventyr ⇄</button>　✦　<span id=cup>Cupen 0/3</span></small><h1>Tekoppsligan</h1><b hidden id=medal></b>
@@ -139,8 +149,8 @@ main.pair>canvas{position:absolute;top:0;width:50%;height:100%}
 <p id=prompt>VÄLJ KOPP FÖR ATT STARTA</p>
 <div id=cups><button>A · Lätt</button><button>B · Studsig</button><button>C · Tung</button></div>
 <div id=summary><canvas id=stage width=840 height=232 aria-label="Målgång"></canvas><p id=details></p><p id=tip></p>
-<button id=again>Kör igen</button><button id=next>Nästa</button><button id=home>Banor</button></div>
-<div id=tools><button id=map>Karta</button><button id=cabinet>Porslinsskåp</button><button id=volume></button><button id=music></button><button id=how>Så spelar du</button></div></div><div hidden id=guide><p>Håll på banan för att stiga, släpp för att dyka.<br>Håll Sladda i teet och släpp för ett trick. Tre sockerbitar ger turbo.</p>
+<div hidden id=series></div><button id=again>Kör igen</button><button id=next>Nästa</button><button id=home>Banor</button></div>
+<div id=tools><button id=map>Karta</button><button id=cabinet>Porslinsskåp</button><button id=volume></button><button id=music></button><button id=how>Så spelar du</button></div></div><div hidden id=guide><p>Håll på banan för att stiga, släpp för att dyka.<br>Två spelare · välj Auto i pausmenyn för automatisk sladd och turbo.<br>Håll Sladda i teet och släpp för ett trick. Tre sockerbitar ger turbo.</p>
 <small>1 · W ELLER MELLANSLAG / D / X　 2 · ↑ / ← / →<br>STIG / SLADDA / TURBO　 P · PAUS</small><p><button id=helpBack>Tillbaka</button></p></div><div id=room hidden>
 <button id=leave>‹ Tillbaka</button><h2 id=heading></h2>
 <div id=atlas>
@@ -154,7 +164,7 @@ main.pair>canvas{position:absolute;top:0;width:50%;height:100%}
 <button id=action></button> <button id=switchRoom></button>
 </div>
 </section>
-<div id=break hidden><div><h2>En liten tepaus</h2>
+<div id=break hidden><div><h2>En liten tepaus</h2><p id=assist><button id=assist1></button><button id=assist2></button></p><div id=autoHint>Auto sköter sladd och turbo</div>
 <button id=resume>Fortsätt</button><button id=restart>Kör om</button><button id=exit>Banor</button>
 <p><button id=sound></button><button id=pauseMusic></button></p></div></div></main>
 <script>
@@ -665,8 +675,8 @@ $('volume').onclick=$('sound').onclick=()=>{quiet=!quiet;save('quiet',quiet);pre
 $('resume').onclick=()=>pause(false);
 $('exit').onclick=()=>{pause(false);menu();choose(course)};
 $('restart').onclick=()=>{pause(false);begin(m,true)};
-$('again').onclick=()=>begin(m,true);
-$('next').onclick=()=>{choose((course+1)%3);begin(m,false)};
+$('again').onclick=()=>{if(complete())newSeries();begin(m,!pair)};
+$('next').onclick=()=>{if(complete())newSeries();choose((course+1)%3);begin(m,false)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
 back.onclick=()=>pause(true);
 $('home').onclick=()=>choose(course);
@@ -678,6 +688,23 @@ const root=document.querySelector('main');
 const skip=$('skip'),stage=$('stage'),pod=stage.getContext('2d');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let countdown=0,party=0,controls,lanes=[],width,height;
+let wins=[0,0],usedAssist=false;
+const complete=()=>wins.includes(2);
+const assisted=[false,false];
+function assistLabel(i){
+ const b=$('assist'+(i+1));
+ b.setAttribute('aria-pressed',String(assisted[i]));
+ b.textContent=(i+1)+' · '+(assisted[i]?'Auto':'Manuell')
+}
+assisted.forEach((_,i)=>{
+ assistLabel(i);
+ $('assist'+(i+1)).onclick=()=>{assisted[i]=!assisted[i];assistLabel(i)}
+});
+function newSeries(){wins=[0,0]}
+function scoreRound(delta){
+ if(delta)wins[delta<0?0:1]++;
+ $('series').textContent=(complete()?'Matchvinnare · Spelare '+(wins.indexOf(2)+1):'Först till två')+'　'+wins.join(' – ');
+}
 const bindings={
  up1:{keys:['KeyW','Space']},slide1:{keys:['KeyD']},rush1:{keys:['KeyX']},
  up2:{keys:['ArrowUp']},slide2:{keys:['ArrowLeft']},rush2:{keys:['ArrowRight']}
@@ -720,17 +747,17 @@ window.onkeydown=e=>{
 function go(){
  if(!run||paused)return;
  countdown=0;connect();musicPlayer.select(course+1);
- if(advanced){audio.play(['full']);lanes.forEach(l=>l.say('Kör!'))}
+ if(advanced||pair){audio.play(['full']);lanes.forEach(l=>l.say('Kör!'))}
 }
 skip.onclick=go;
-cups.forEach((b,i)=>b.onclick=()=>begin(i,false));
+cups.forEach((b,i)=>b.onclick=()=>{newSeries();begin(i,false)});
 function begin(i,quick){
- m=i;run=true;paused=false;party=0;
+ m=i;run=true;paused=false;party=0;usedAssist=false;
  panel.hidden=true;panel.classList.remove('finished');$('medal').hidden=true;
  document.activeElement?.blur();audio.unlock();
  lanes=[makeLane(1,outfit)];
  if(pair)lanes.push(makeLane(2,outfit===1?2:1));
- countdown=advanced&&!quick?2.4:0;
+ countdown=(advanced||pair)&&!quick?2.4:0;
  layout();connect();
  if(countdown)audio.play(['tap']);else go()
 }
@@ -773,11 +800,14 @@ function podium(){
 function finishRace(){
  const [a,b]=lanes,times=lanes.map(l=>l.time);
  const delta=pair?Math.round(a.time*1000)-Math.round(b.time*1000):0;
+ $('series').hidden=!pair;
+ if(pair){if(complete())newSeries();scoreRound(delta)}
+ $('again').textContent=pair?(complete()?'Ny match':'Samma bana'):'Kör igen';
  const photo=pair&&Math.abs(delta)<=350;
  const fastest=Math.min(...times),won=pair||fastest<=target();
  const title=pair?(delta===0?'Oavgjort!':'Spelare '+(delta<0?1:2)+' vann!'):won?'Guld!':'I mål!';
  const fresh=!best[m]||fastest<best[m];
- if(fresh){best[m]=fastest;save(bestKey()+course,best)}
+ if(fresh&&!usedAssist){best[m]=fastest;save(bestKey()+course,best)}
  const prize=won&&!earned(course+1);
  const rounds=read(cupKey(),[]);
  if(won){rounds[course]=true;save(cupKey(),rounds)}
@@ -796,7 +826,7 @@ function finishRace(){
  $('medal').hidden=false;
  $('medal').textContent=(photo?'Målfoto · ':'')+title+(delta?' · '+seconds(Math.abs(delta)/1000):'');
  result.textContent=pair?'1 · '+seconds(a.time)+'　✦　2 · '+seconds(b.time):tracks[course]+' · '+seconds(a.time)+(fresh?' · Rekord!':'');
- $('details').textContent=prize?'Nytt i porslinsskåpet · '+outfits[course+1]:pair?'Samma kopp · '+tracks[course]:a.stats();
+ $('details').textContent=prize?'Nytt i porslinsskåpet · '+outfits[course+1]:pair?(usedAssist?'Auto · inget rekord sparas':'Samma kopp · '+tracks[course]):a.stats();
  $('next').textContent='Nästa · '+tracks[(course+1)%3];
  party=performance.now();podium()
 }
@@ -804,7 +834,7 @@ function seconds(s){return s.toFixed(3).replace('.',',')+' s'}
 
 $('players').onclick=()=>{
  pair=!pair;$('players').textContent=pair?'2 spelare ⇄':'1 spelare ⇄';choose(course);
- $('prompt').textContent=pair?'VÄLJ GEMENSAM KOPP':'VÄLJ KOPP FÖR ATT STARTA'
+ $('prompt').textContent=pair?'FÖRST TILL TVÅ · VÄLJ GEMENSAM KOPP':'VÄLJ KOPP FÖR ATT STARTA'
 };
 mountLandscape(root,(w,h)=>{width=w;height=h;layout()});
 // Each lane owns its own simulation, camera and animation state.
@@ -822,6 +852,12 @@ function makeLane(id,outfit){
  function step(d,actions){
   if(actions.pressed.has('up'+id))rise();
   held=actions.held.has('up'+id);
+  if(pair&&assisted[id-1]){
+   usedAssist=true;
+   if(charge>=.56)release();
+   else drift=near()&&!flip&&land<=0;
+   if(stock>=3&&boost===0)turbo()
+  }
   if(actions.pressed.has('slide'+id))drift=true;
   if(actions.released.has('slide'+id)&&!actions.held.has('slide'+id))release();
   if(actions.pressed.has('rush'+id))turbo();
@@ -1388,7 +1424,8 @@ function render(){
 
  if(pair){
   c.save();c.textAlign='center';
-  const tag=id===1?90:W-90;badge(tag-70,12,140,48);label('Spelare '+id,tag,45,24,id===1?'#ab3243':'#116467');
+  const tag=id===1?90:W-90;badge(tag-70,12,140,48);label((assisted[id-1]?'Auto ':'Spelare ')+id,tag,45,24,id===1?'#ab3243':'#116467');
+  for(let n=0;n<2;n++)dot(tag-14+n*28,77,9,wins[id-1]>n?'#ffcd42':'#43294399');
   if(player.finish<Infinity&&lanes.some(l=>!l.done)){badge(W/2-175,H/2-35,350,70);label('I mål · '+seconds(player.finish),W/2,H/2+10,32)}
   c.restore()
  }
