@@ -9,6 +9,8 @@ with sync_playwright() as pw:
  p.wait_for_selector('h1:text("Tekoppsligan")')
  def shot(n):
   if os.getenv('SHOTS'):p.screenshot(path='/tmp/tea'+str(n)+'.jpg')
+ p.wait_for_function("document.querySelectorAll('#cups button:enabled').length===3")
+ assert p.evaluate("Object.values(pictures).filter(i=>i.naturalWidth>0).length===10")
  shot('menu')
  for i in range(3):
   p.locator('#cups button').nth(i).tap()

@@ -1,4 +1,4 @@
-# Tekoppsligan · Premium Labs II–VIII
+# Tekoppsligan · Premium Labs IX
 
 [Spela på GitHub Pages](https://simlindahl.github.io/tekoppsligan/)
 
@@ -11,5 +11,6 @@ Håll inne på banan eller mellanslag för att stiga, släpp för att dyka. Väl
 - VI. Korta syntetiserade ljudeffekter, färgspår och rotation. Minskad rörelse stänger av piruettens rotation.
 - VII. Vinn på alla tre banorna för att ta hem cupen. Rekord och spöken sparas lokalt per bana och kopp om lagring tillåts.
 - VIII. Jämför konstant sladd och tajmade släpp i tests/play.py med samma styrregel. Testerna anger simulerade resultat, inga spelaromdömen.
+- IX. Smilla och rivalerna tävlar i tre gouachelandskap med målade koppar, teström och skedkatapulter. Bildfilerna ligger bredvid index.html.
 
 Öppna game/index.html eller använd en statisk webbserver. PlayKit.Web 1.4.0 med viewport från PlayKit 5d11462. Kör python tests/play.py URL med Playwright och Chromium installerade.
