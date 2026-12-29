@@ -1,5 +1,31 @@
 # Tekoppsligan · Smillas skärgårdscup
 
+## Premium Labs LXVII–LXXIV · Det stora äventyret
+
+Öppna boken längst upp till höger i skåpet för att bläddra mellan vänner, väder, bakverk, gemensamma prestationer och målfoton. Upptäckter sparas på enheten efter målgång. De nya banprofilerna har egna tidsrekord. Gamla medaljer, foton och lagrade tider lämnas kvar.
+
+Varje bana har egna höjdpunkter och elva lekplatser med marshmallows, kex, gelé, kanel och grädde. Följ den turkosa strömmen genom förgreningarna i äventyrsläget. I Valens afton går vissa vägar nedåt. Kompisar som byggt en gemensam turbo och surfar ihop efter halva loppet kan öppna ytterligare en passage. Dimma, regn, sol, eldflugor och stjärnte växlar mellan starter.
+
+Surf ger guldskum vid två sekunder, glitter vid fyra, musik vid sex, regnbåge vid åtta och superturbo vid tio. Korta avbrott på högst 0,32 s fryser räknaren. Därefter minskar den med två sekunder per sekund utanför strömmen.
+
+Tre extra val visas på kartan när ni är två. De ger inga tidsrekord.
+
+- Bärjakten. Ta flest jordgubbar. Bär räknas för varje kopp för sig.
+- Ballongbus. Börja med tre ballonger. Håll blixten med tre sockerbitar för att skjuta. Tryck på sladd strax före träffen för att skydda dig. Flest hela ballonger vid mål vinner.
+- Äggspressen. Håll ihop utan att skrapa mot botten eller taket. Röd varning visar risk för sprickor. Tre skador spräcker ägget. Ni får köra klart även om det går sönder.
+
+### Försök och verifiering
+
+Starta en server för game. Kör `python tests/routes.py http://localhost:8123/` med Chromium och `python tests/minute.py http://localhost:8123/` med WebKit. Det första försöket flyttar målet i testsidan för att mäta sträcka på 3 600 simuleringssteg. Varje rad innehåller bästa sträcka med sladd och turbo, bästa sträcka med bara höjdstyrning, längsta surf samt flest alternativa vägar. Banordningen är Molnsundet, Skedviken, Valens afton, först med äventyrshinder och sedan utan.
+
+| Bästa sträcka med enbart höjdstyrning, äventyr | Molnsundet | Skedviken | Valens afton |
+| --- | ---: | ---: | ---: |
+| Föregående version | 22 300 | 25 851 | 25 253 |
+| Ny profil, direkt avbrott | 24 720 | 26 116 | 25 697 |
+| Ny profil, kort frist | 24 708 | 27 454 | 26 326 |
+| Brant profil, kort frist | 24 642 | 27 301 | 26 364 |
+
+Den valda profilen blandar 58 procent handritad höjdkurva med grundvågen. Kort frist gjorde superturbon nåbar i alla sex kombinationerna med testade strategier. Den brantare profilen gav ingen konsekvent förbättring. Målen placerades efter snabbaste uppmätta körning vid 60 sekunder. Ett separat test med riktiga mållinjer kontrollerar 90 körningar. Det är ingen garanterad undre tidsgräns. Simuleringarna mäter inte hur barn upplever spelet.
 ## Premium Labs LIX–LXVI · En levande sagovärld
 
 Himlen speglas i teet. Mjölkstrimmor, krusningar, blommor och strandens åskådare reagerar på färden. Spana efter tekannan i Molnsundet, den stora sockerskeden i Skedviken och valens stjärnfontän i Valens afton. Scenerna följer befintliga backar och hopp. De ändrar inte kollisioner, styrning eller banlängder. Små överraskningar växlar mellan loppen.

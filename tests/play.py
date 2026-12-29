@@ -224,5 +224,33 @@ with sync_playwright() as pw:
  assert p.evaluate("!run&&panel.classList.contains('finished')")
  p.tap('#again')
  assert p.evaluate('waiting()')
+ assert p.evaluate("""()=>{
+  const key=(code,on)=>window.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code}));
+  function drive(ticks,second=true){
+   for(let f=0;f<ticks&&run;f++){
+    lanes.forEach((lane,i)=>{
+     const s=lane.state(),down=(!i||second)&&s.y+s.v*.23>s.tea;
+     if(down!==s.held)key(i?'ArrowUp':'KeyW',down)
+    });
+    tick(1/60)
+   }
+  }
+  styleId=3;course=0;begin(0,true);drive(9000,false);
+  if(run||match.berries[0]<=match.berries[1]||!$('medal').textContent.includes('1 vann'))throw Error('berries');
+  styleId=4;begin(0,true);
+  for(let f=0;f<3500&&lanes[0].state().stock<3;f++)drive(1);
+  key('KeyX',true);drive(29);key('KeyX',false);drive(70);
+  if(match.balloons[1]!==2)throw Error('balloons');
+  styleId=5;begin(0,true);
+  for(let f=0;f<550;f++)tick(1/60);
+  if(match.shell!==0)throw Error('unguarded egg');
+  begin(0,true);drive(9000);
+  return !run&&match.shell>0&&read('scraps',[]).includes('3-2')
+ }""")
+ p.tap('#home');p.tap('#returnHome');p.tap('#journal')
+ for i in range(5):
+  assert p.locator('#stickers button').count()>=3
+  p.tap('#turnPage')
+ p.tap('#closeBook')
  assert not errors,errors
  b.close()
