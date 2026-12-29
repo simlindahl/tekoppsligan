@@ -14,6 +14,20 @@ with sync_playwright() as pw:
   p.locator('.arrow.forward').first.tap()
   assert p.evaluate('[pilots[0],outfit,pilots[1],blue]')==[index%4,index%4,1,1]
  assert p.evaluate("drivers.length===4&&porcelain.length===4")
+ assert p.evaluate("""cast.every(({period},i)=>{
+  const t=period-i*.31;
+  return blinkAt(i,t+.09)===1 && blinkAt(i,t+.6)===0 &&
+    (blinkAt(i,t+.36)===1)===(i===2)
+ })""")
+ p.emulate_media(reduced_motion='reduce')
+ assert p.evaluate("""drivers.every((_,i)=>{
+  function frame(t){
+   const el=document.createElement('canvas'),ctx=el.getContext('2d');
+   ctx.translate(150,145);actor(ctx,i,130,t,t,1,true);return el.toDataURL()
+  }
+  return frame(.1)===frame(.7)
+ })""")
+ p.emulate_media(reduced_motion='no-preference')
  p.tap('.remove');assert p.evaluate('!pair')
  p.tap('#travel');p.locator('.island').nth(2).tap()
  assert p.evaluate('course===2')
