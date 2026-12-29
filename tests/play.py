@@ -10,7 +10,11 @@ with sync_playwright() as pw:
  def shot(n):
   if os.getenv('SHOTS'):p.screenshot(path='/tmp/tea'+str(n)+'.jpg')
  p.wait_for_function("document.querySelectorAll('#cups button:enabled').length===3")
- assert p.evaluate("Object.values(pictures).filter(i=>i.naturalWidth>0).length===10")
+ assert p.evaluate("Object.values(pictures).filter(i=>i.naturalWidth>0).length===18")
+ p.wait_for_timeout(450)
+ for i in [2,1,0]:
+  p.locator('#chart button').nth(i).tap()
+  assert p.evaluate('course')==i
  shot('menu')
  for i in range(3):
   p.locator('#cups button').nth(i).tap()
@@ -21,6 +25,8 @@ with sync_playwright() as pw:
   shot(i)
   print(p.evaluate('''()=>{for(let k=0;k<2000&&run;k++){held=y+v*.23>tea(x+70);update(1/60)}return result.textContent}'''))
   assert p.evaluate('!run && best[m]>0 && sugar>0')
+ p.wait_for_timeout(500)
+ assert p.locator('#medal').is_visible()
  shot('end')
  # Run the same steering policy with and without timed releases.
  for track in range(3):
@@ -60,6 +66,7 @@ with sync_playwright() as pw:
  p.tap('#back')
  p=b.new_page(has_touch=True)
  p.on('pageerror',lambda e: errors.append(str(e)))
+ p.emulate_media(reduced_motion='reduce')
  p.add_init_script("Element.prototype.requestFullscreen=()=>Promise.reject(Error())")
  p.goto(sys.argv[1])
  for w,h in [(390,844),(1024,768),(2560,1080),(360,360),(844,390)]:
