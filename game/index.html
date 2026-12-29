@@ -352,6 +352,7 @@ main button:not(.portrait,.island),#controls button,#tools button,#break button,
 <div id=break hidden><div><h2>En liten tepaus</h2><p id=assist><button id=assist1></button><button id=assist2></button></p><div id=extras hidden><button id=hand0 aria-label="Flytta vänster knappar">↕ 1</button><button id=wind>≈ Medvind</button><button id=cam>◫ Kamera</button><button id=hand1 aria-label="Flytta höger knappar">2 ↕</button></div><div id=autoHint>Tryck ⚡ för turbo · håll för bus · ↝ skyddar</div>
 <button id=resume aria-label="Fortsätt">▶</button><button id=restart aria-label="Kör om">↻</button><button id=exit aria-label="Banor"></button>
 <p><button id=sound></button><button id=pauseMusic></button></p></div></div></main>
+<script src="feel.js"></script>
 <script src="upptag.js"></script>
 <script src="gouache.js"></script>
 <script src="adventure.js"></script>
@@ -439,6 +440,8 @@ function createLoop({update, render = () => {}, hz = 60, maxSteps = 5, clock = g
 }
 // Short, non-musical effects. The game supplies its own event names and timbres.
 function createEffects(bank, Context = globalThis.AudioContext) {
+  const admit=Feel.mixer();
+  const lengths=Object.fromEntries(Object.entries(bank).map(([k,v])=>[k,Math.max(...v.map(a=>a[3]))]));
   let ctx, output, noise, air, filterAir, muted = false;
   function unlock() {
     if (!Context || muted) return;
@@ -464,12 +467,14 @@ function createEffects(bank, Context = globalThis.AudioContext) {
     if (!ctx || muted || ctx.state !== 'running') return;
     for (const event of new Set(events)) {
       if (!Object.hasOwn(bank,event)) continue;
+      const mix=admit(event,ctx.currentTime,lengths[event]);
+      if(!mix)continue;
       const position = ctx.createStereoPanner && placement ? placement(event) : null;
       for (const [type,from,to,duration,volume] of bank[event]) {
         const start = ctx.currentTime, end = start+duration;
         const gain = ctx.createGain();
         gain.gain.setValueAtTime(0,start);
-        gain.gain.linearRampToValueAtTime(volume * (position?.gain ?? 1),start+.005);
+        gain.gain.linearRampToValueAtTime(mix.gain * volume * (position?.gain ?? 1),start+.005);
         gain.gain.exponentialRampToValueAtTime(.0001,end);
         if (position) {
           const stereo = ctx.createStereoPanner();
@@ -491,8 +496,8 @@ function createEffects(bank, Context = globalThis.AudioContext) {
           source.connect(gain);
           sweep = source.frequency;
         }
-        sweep.setValueAtTime(from,start);
-        sweep.exponentialRampToValueAtTime(to,end);
+        sweep.setValueAtTime(from*mix.pitch,start);
+        sweep.exponentialRampToValueAtTime(to*mix.pitch,end);
         source.start(start);
         source.stop(end);
       }
@@ -976,7 +981,7 @@ function soundtrack(){
  }
  labels();
  $('music').onclick=$('pauseMusic').onclick=()=>{
-  enabled=!enabled;save('music',enabled);labels();unlock();mix()
+  enabled=!enabled;save('music',enabled);labels();Feel.icons();unlock();mix()
  };
  document.addEventListener('pointerdown',unlock,true);
  document.addEventListener('keydown',unlock,true);
@@ -992,7 +997,8 @@ const musicPlayer=soundtrack();
 function preferences(){
  musicPlayer.mix();
  audio.mute(quiet);
- $('volume').textContent=$('sound').textContent=quiet?'Ljud av':'Ljud på';
+ $('sound').setAttribute('aria-pressed',String(!quiet));
+ $('volume').textContent=$('sound').textContent=quiet?'Ljud av':'Ljud på';if(paused)Feel.icons();
 }
 preferences();
 function help(open){
@@ -1029,7 +1035,7 @@ const assisted=[false,false];
 function assistLabel(i){
  const b=$('assist'+(i+1));
  b.setAttribute('aria-pressed',String(assisted[i]));
- b.textContent=(i+1)+' · '+(assisted[i]?'Auto':'Manuell')
+ b.replaceChildren(Gouache.icon(assisted[i]?31:27),' '+(i+1)+' · '+(assisted[i]?'Auto':'Manuell'))
 }
 assisted.forEach((_,i)=>{
  assistLabel(i);
@@ -1069,11 +1075,11 @@ for(let i=0;i<2;i++){
  }
 }
 function together(d,actions){
- const [a,b]=lanes.map(l=>l.state()),gap=b.x-a.x,dist=Math.abs(gap);
+ const a=lanes[0].state(),b=lanes[1].state(),gap=b.x-a.x,dist=Math.abs(gap);
  const active=!lanes.some(l=>l.done);
  const q=match;
  q.gap=gap;
- q.linked=!!(cameraMode&&active&&dist<(q.linked&&cameraMode===1?300:155));
+ Feel.camera(q,cameraMode&&active,dist,d);
  q.lock-=d;q.wave=Math.max(0,q.wave-d);
  for(let i=0;i<2;i++){
   const behind=i?-gap:gap;
@@ -1150,7 +1156,7 @@ function pause(value){
  $('contest').hidden=value||Adventure.mode()<3;paused=value;musicPlayer.mix();audio.breeze(0);audio.dry();
  lanes.forEach(l=>l.cancel());
  $('break').hidden=!paused;connect();
- if(paused)$('resume').focus();else document.activeElement?.blur()
+ if(paused){Feel.icons();$('resume').focus();}else document.activeElement?.blur()
 }
 window.onblur=()=>pause(true);
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)pause(true)});
@@ -1461,7 +1467,7 @@ function cross(r,from,to,height,d){
   }
  }
  for(const a of obstacles[course]){
-  if(from<a-290&&to>=a-290)cue(['tap','finish'],()=>({pan:.68,gain:.82}));
+  if(from<a-290&&to>=a-290)cue(['tap'],()=>({pan:.68,gain:.82}));
   if(from<a&&to>=a&&Math.abs(height-eventY(a,t))<54){
    r.events++;r.bump=t;
    v=[-180,165,-305][course];chain=0;cue([['crunch','gust','splash'][course]]);say(['Kaksmulor!','Vindpust!','Atjooo!'][course])
@@ -1569,14 +1575,14 @@ function trackRace(d,previousX){
 }
 function instruments(){
  c.save();c.textAlign='center';
- if(t<until){
+ if(t<until&&!pair&&ttl<=0){
   badge(W/2-113,ttl>0?126:82,226,39);
   label(split,W/2,ttl>0?153:109,23,'#145758')
  }
  if(boost>.01){
   const a=W-228;
   badge(a,85,180,22);c.fillStyle=boost>.6?'#af4228':'#137676';
-  c.fillRect(a+10,92,160*boost/1.6,8)
+  c.fillRect(a+10,92,160*Math.min(1,boost/1.6),8)
  }
  for(let j=0;j<3;j++){
   const a=67+j*40;
@@ -1643,11 +1649,11 @@ function turbo(){
  if(!run||paused)return;
  if(stock<3){say('Samla tre sockerbitar');return}
  if(boost>.6){say('Turbo redan igång');return}
- kickAt=t;puppet.head.speed+=4;cue(['loaded','lift']);
+ kickAt=t;puppet.head.speed+=4;cue(['loaded']);
   boosts++;stock-=3;boost=1.6;say('Sockerturbo!');cue(['rush']);
 }
 // One quiet contact per edge. A springy rebound alone must not rearm the cue.
-let soundedEdge=0;
+let soundedEdge=0,edgeAt=-1;
 function update(d){
  if(!run||paused||countdown)return;
  t+=d;boost=Math.max(0,boost-d);ttl-=d;land-=d;
@@ -1665,13 +1671,15 @@ function update(d){
  if(pair&&t<untilCurse&&curse===1)v=clamp(v*1.035,-480,480);
  if(pair&&assisted[id-1]&&!held&&!flip&&!sliding){
    const target=pathY(x+60);
-   if(y>target+24)v+=((target-y)*4-v)*d*6
+   if(y>target-6)v+=((target-y)*6-v)*d*16
  }
+ const room=v<0?y-90:570-y;
+ if(room<14)v*=Math.exp(-24*d*(1-room/14)**2);
  y+=v*d;
  if((soundedEdge===90&&!held&&y>114)||(soundedEdge===570&&held&&y<546))soundedEdge=0;
  if(y<90||y>570){
-  v*=-[.24,.86,.46][m];y=clamp(y,90,570);flip=land=chain=0;
-  if(soundedEdge!==y){soundedEdge=y;cue(['rimTap'])}
+  v=0;y=clamp(y,90,570);flip=land=chain=0;
+  if(soundedEdge!==y){edgeAt=t;soundedEdge=y;cue(['rimTap'])}
  }
  const previousX=x;
  x+=d*((pair?windLimit*breeze()+match.slip[id-1]-(t<untilCurse&&curse===2?95:0):0)+267+(near()?108:0)+(boost?210:0)-(sliding?42:0)+(advanced?((player.power?115:0)-(t-player.bump<.48?107:0)):0));
@@ -1690,7 +1698,7 @@ function update(d){
    spring++;
    if(Math.abs(tea(x)-y)<47&&!flip){launch=t;flip=.64;v=-325;boost=Math.max(boost,.6);say('Skedkatapult!');cue(['spin'])}
  }
- for(let a=450;a<finish;a+=480)if(Math.abs(a-x)<52&&!seen.has(a)&&Math.hypot(a-x,tea(a)-y)<52+16*breeze()){
+ for(let a=450+480*Math.max(0,Math.round((x-450)/480));a<finish&&a<x+52;a+=480)if(Math.abs(a-x)<52&&!seen.has(a)&&Math.hypot(a-x,tea(a)-y)<52+16*breeze()){
   picked=t;seen.add(a);sugar++;stock=Math.min(6,stock+1);cue([stock===3?'full':'pop']);
   if(stock===3)say('Turbo redo!')
  }
@@ -1703,7 +1711,7 @@ function update(d){
  if(previousX<Story.marks[course]&&x>=Story.marks[course])musicPlayer.note(['pour','spoon','stars'][course]);
  if(flip>.618&&flip<.64)musicPlayer.note('flute');
  if(!near())airtime+=d;
- if(partners()&&t>5.4&&t<7.3){
+ if(partners()&&t>7.4&&t<9.3){
    for(let j=0;j<9;j++){
     const at=Playtime.cube(t,j);
     if(at&&!treatsCaught.has(j)&&Math.hypot(at[0]-210,at[1]-screenY(y))<52){
@@ -1725,11 +1733,12 @@ function update(d){
  points.unshift([x,y,boost>0,sliding]);points.length=Math.min(24,points.length);
  const armed=playful()&&[0,4].includes(styleId)&&stock>=3&&!assisted[id-1];
  Gouache.paint(slide,pending||match.shot[id-1]>0?31:charge>=.55?24:8);
- slide.style.setProperty('--fill',Math.min(100,100*charge/.55)+'%');
+ const fill=Math.min(100,Math.round(100*charge/.55))+'%';
+ if(slide.style.getPropertyValue('--fill')!==fill)slide.style.setProperty('--fill',fill);
  rush.classList.toggle('ready',stock>=3&&boost<=.6);
  Gouache.paint(rush,armed?(styleId===4?4:12+gift):9,holdRush&&armed&&!sent?Math.min(3,Math.floor(holdRush*7)):stock);
  slide.classList.toggle('shield',!!pending||match.shot[id-1]>0);
- if(x>=finish*.78)musicPlayer.accelerate();
+ if(x>=finish*.75&&previousX<finish*.75)musicPlayer.accelerate();
 
  }
 // Presentation time never feeds back into the fixed-step simulation.
@@ -1832,7 +1841,7 @@ function depth(close){
   strip('cloud',720,.054,-200+tick*3,155-offset*.67,86,.59);
   if(Gouache.rich)strip('isle',880,.089,-340,380+offset*.42,68,.52);
   strip('isle',1080,.164,-738,531+offset*.62,90,.93);
-  if(Gouache.rich)strip('bloom',960,.61,-210,620+offset*.74,74,.68);
+  if(Gouache.rich&&x<finish*.91)strip('bloom',960,.61,-210,620+offset*.74,74,.68);
   strip('cloud',1160,.39,-320,570+offset*.8,78,.48)
  }
 }
@@ -1840,7 +1849,7 @@ function depth(close){
 let picked=-10;
 let impact=-10,launch=-10,zoom=1,pan=0,clock=0,tilt=0;
 function pose(dt){
- const smooth=1-Math.exp(-dt*8);
+ const smooth=1-Math.exp(-dt*(pair?5:7));
  animate(dt);
  const emphasis=Math.max(0,1-Math.abs(x-Story.marks[course])/1080);
  const jump=flip?Math.sin(flip*Math.PI/.64):0;
@@ -1848,7 +1857,8 @@ function pose(dt){
  const settle=Math.max(0,1-(t-impact)/.28);
  const scale=Story.detail;
  const drama=Playtime.pace()*(.052*Math.max(0,1-Math.abs(t-kickAt-.14)*4)-.065*Playtime.whirl(t)-.035*Math.max(0,1-Math.abs(v)/120)*Number(!!flip));
- zoom+=((x>finish-400?1.06:1-.045*!!boost)+drama-.058*jump*scale-.055*emphasis+.028*settle-zoom)*smooth;
+ const framing=1+(pair?.53:.82)*(drama-.058*jump*scale-.055*emphasis+.015*settle-.045*!!boost);
+ zoom+=(clamp(framing,.92,1.035)-zoom)*smooth;
  tilt+=((boost?.009:0)*Math.sign(ahead)*scale-tilt)*smooth;
  pan+=((340-y)*.062-clamp(ahead*.086,-15,15)*scale-pan)*smooth;
 }
@@ -1906,7 +1916,7 @@ function scenery(){
   }
   c.restore()
  }
- for(let j=0;j<38;j++){
+ for(let j=0;j<(Gouache.rich?21:8);j++){
   let a=(W*10+137*j-x*.051)%W,b=(j*167)%H-offset+Math.sin(j+tick)*9;
   sparkle(a,b,1.6+1.5*Math.sin(tick*3+j),course===2?'#fff5b9':'#fff7ddcc')
  }
@@ -2073,7 +2083,7 @@ function racing(){
   }
   c.drawImage(pictures.spoon,-252,-29,314,63);c.restore()
  }
- if(ttl>0){
+ if(ttl>0&&!pair&&t>2&&x<finish*.915){
   c.save();c.globalAlpha=Math.min(1,ttl*4);badge(W/2-130,73-offset,260,36);
   c.textAlign='center';label(toast,W/2,98-offset,22);c.restore()
  }
@@ -2082,6 +2092,8 @@ function cup(a,b){
  c.save();c.translate(a,screenY(b));
  wobble(player);
  if(!reduced.matches){
+  const compression=.14*Math.sin(Math.PI*clamp((t-edgeAt)/.26,0,1));
+  c.scale(1+compression,1-compression);
   Playtime.kick(c,t-kickAt);
   c.rotate((id===1?1:-1)*Playtime.whirl(t)*.5);
   const toyAge=t-hitAt;
@@ -2108,7 +2120,7 @@ function inkHud(){
  label('× '+sugar,131,48,30)}
  const mid=W/2;
  badge(mid-202,10,404,58);
- label(Math.min(t,player.finish).toFixed(2).replace('.',',')+' s',mid,40,28,'#195455');
+ label(Math.floor(Math.min(t,player.finish))+' s',mid,40,28,'#195455');
  label('❧',mid-144,42,32,'#698047');label('❧',mid+144,42,32,'#698047');
  if(!pair&&t-picked<.43&&!reduced.matches){
   const u=(t-picked)/.43;
@@ -2129,19 +2141,20 @@ function render(other){
  if(!run){depth(true);if(awards.some(a=>a.first))festival();return}
  c.save();
  if(!reduced.matches){
-  const shake=4*Math.sin((t-impact)*47)*Math.exp(-12*(t-impact));
+  const shake=1.6*Math.sin((t-impact)*47)*Math.exp(-12*(t-impact));
   c.translate(210-(1-zoom)*300,315+pan+shake);c.rotate(tilt);c.scale(zoom,zoom);c.translate(-210,-315)
  }
  Story.spectacle({c,W,H,offset,x,t,course,art,star:sparkle,line:dx=>screenY(tea(x+dx)),still:reduced.matches,impact,ride:riding,view:screenY(y)});
  ribbon();if(advanced)sideStream();wake();guides();
  if(advanced)surprises();
- for(let a=450;a<finish;a+=480)if(!seen.has(a)){
+ for(let a=450+480*Math.max(0,Math.floor((x-710)/480));a<Math.min(finish,x+W+66);a+=480)if(!seen.has(a)){
   const px=a-x+210,py=screenY(tea(a))-33;
   if(px< -36||px>W+36)continue;
   c.drawImage(pictures.sugar,px-33,py-33,66,60);
   sparkle(px+17,py-12,5+3*Math.sin(t*7+a),'white');
  }
- if(run)for(let i=0;i<20;i++)for(let j=0;j<2;j++){c.fillStyle=(i+j)%2?'white':'#432943';c.fillRect(finish-x+210+j*28,70+i*28,28,28)}
+ Feel.lastStretch(c,W,H,offset,x/finish,t);
+ if(run&&finish-x<W+120)for(let i=0;i<20;i++)for(let j=0;j<2;j++){c.fillStyle=(i+j)%2?'white':'#432943';c.fillRect(finish-x+210+j*28,70+i*28,28,28)}
  racing();
  if(run&&charge){
   c.beginPath();c.arc(210,screenY(y),68,-Math.PI/2,-Math.PI/2+Math.min(1,charge/.55)*Math.PI*2);c.strokeStyle=charge>=.55?'#af2852':'#15757b';c.lineWidth=7;c.stroke()
@@ -2153,13 +2166,14 @@ function render(other){
  playground(c,W,x,t,course,dx=>screenY(tea(x+dx)),streak,hitAt,lastToy,hideout,reduced.matches);
  Playtime.draw(c,W,x,t,dx=>screenY(tea(x+dx)),screenY(y),impact,flip,sparkle,treatsCaught);
  spray();foam();
- const lift=other?Math.max(0,1-Math.abs(match.gap)/110)*Math.max(0,65-Math.abs(other.state().y-y)*.36):0;
- const side=other?(Math.abs(y-other.state().y)<1?(id===1?-1:1):Math.sign(y-other.state().y)):0;
+ const companion=other?.state();
+ const lift=other?Math.max(0,1-Math.abs(match.gap)/110)*Math.max(0,65-Math.abs(companion.y-y)*.36):0;
+ const side=other?(Math.abs(y-companion.y)<1?(id===1?-1:1):Math.sign(y-companion.y)):0;
  c.save();c.translate(0,lift*side);extras();cup(210,y);if(other)marker();c.restore();
  if(other){
   other.guest(c,Math.abs(match.gap),-lift*side);
   if(Adventure.mode()===5){
-   const dx=Math.abs(match.gap),ay=screenY(y)+lift*side,by=screenY(other.state().y)-lift*side;
+   const dx=Math.abs(match.gap),ay=screenY(y)+lift*side,by=screenY(companion.y)-lift*side;
    const ex=210+dx/2+Math.max(0,86-dx*.5),ey=(ay+by)/2;
    c.save();c.strokeStyle=match.risk>.1?'#bd334c':'#fff4c4';c.lineWidth=5;
    c.beginPath();c.moveTo(223,ay);c.lineTo(ex,ey);c.lineTo(223+dx,by);c.stroke();
@@ -2204,7 +2218,7 @@ function render(other){
     if(s.stock>j)art('sugar',k-38+j*38,87,32)
    }
   }
-  badge(W/2-270,12,175,48);label(t.toFixed(1)+' s',W/2-182,45,28);
+  badge(W/2-270,12,175,48);label(Math.floor(t)+' s',W/2-182,45,28);
   c.fillStyle='#fffbda';c.fillRect(W/2+90,30,200,9);
   for(let i=0;i<2;i++)dot(W/2+90+200*lanes[i].state().x/finish,28+12*i,9,tints[i]);
   c.restore();return
