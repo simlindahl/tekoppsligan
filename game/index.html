@@ -141,15 +141,90 @@ main.pair>canvas{position:absolute;top:0;width:50%;height:100%}
 #series{font:bold 1em Georgia;color:#863442;margin:.35em}
 #controls button:active{transform:translateY(2px)}
 @media(max-height:500px),(max-width:500px){.pair #controls>div:first-child{flex-direction:row}.pair #controls>div.second{flex-direction:row-reverse}}
+#book{position:absolute;inset:0;background:#133f40;overflow:hidden;container-type:size}
+#book>div{position:absolute;inset:0;margin:auto;width:min(100cqw,180cqh);height:min(100cqh,65cqw);background:center/100% 100% no-repeat;box-shadow:0 0 2em #21142377}
+#book #house{background-image:url(home.webp)}
+#book #sea{background-image:url(islands.webp)}
+#book button,#settingsBack{position:absolute;margin:0;padding:0;display:grid;place-items:center;min-height:44px;min-width:44px;font:bold min(6cqw,10cqh) Georgia!important;border:.06em solid #bd7825;color:#184d40;background:radial-gradient(ellipse at 42% 25%,#fffde0,#ffe4a8);box-shadow:0 .08em #7e4024,0 .12em .22em #25133188,inset 0 0 0 .045em #fff7cd}
+#book button[hidden],#book[hidden],#book>div[hidden]{display:none}
+#book button:active{scale:.93}
+#gear,#returnHome,#settingsBack{left:2%;top:3%;height:13%;aspect-ratio:1;z-index:3}
+#book .play{width:19%;height:19%;left:40.5%;bottom:4%;background:linear-gradient(#ffe768,#efa42d)}
+#book #sail{left:auto;right:4%;width:auto;aspect-ratio:1;height:23%;background:linear-gradient(#aadb25,#428609);color:ivory}
+.seat{width:40%;height:52%;position:absolute;left:9%;bottom:24%}
+.seat+ .seat{left:51%}
+#book .portrait{width:65%;height:100%;left:17.5%;bottom:0;border:none;background:none;box-shadow:none}
+.portrait canvas{object-fit:contain;filter:drop-shadow(0 5px 3px #44201166)}
+#book .arrow{top:57%;width:17%;aspect-ratio:1;font-size:min(4cqw,7cqh)!important}
+.forward{right:0}
+#book .join{top:8%;left:39%;width:22%;aspect-ratio:1;box-shadow:0 0 .5em #ffdf57}
+#book .remove{top:0;right:3%;width:13%;aspect-ratio:1;font-size:min(4cqw,7cqh)!important}
+#prizes{position:absolute;left:5%;bottom:4%;width:31%;height:16%;display:flex;align-items:center;gap:3%;pointer-events:none}
+#prizes img{width:26%;border:3px solid ivory;transform:rotate(-6deg)}
+#prizes b{color:#ffd460;font-size:1.55em;text-shadow:0 2px #8f4724}
+#book .island{background:transparent;box-shadow:none;border:0;width:31%;height:51%;top:12%;border-radius:40%}
+#book .island:nth-child(2){left:32%;top:42%;width:36%}
+#book .island:last-child{right:0;top:15%}
+.island span{background:#a93435;border:.07em solid #ffefbd;box-shadow:0 .06em .1em #482827aa;border-radius:50%;width:1.48em;height:1.48em;display:grid;place-items:center;font-size:.81em}
+.island[aria-pressed=true] span{background:#ffcf37;box-shadow:0 0 .45em .2em #fff8ac}
+#travelers{position:absolute;pointer-events:none;display:flex;justify-content:center;width:25%;height:19%;transform:translate(-50%,-50%);transition:left .55s,top .55s}
+#travelers canvas{width:55%;object-fit:contain;filter:drop-shadow(0 4px 3px #34192488)}
+#settingsBack{font-size:1.6em!important;padding:0 .35em}
+.visiting #settingsBack,.finished #settingsBack,.finished #players,.finished #kind{display:none}
+#again,#next,#home,#resume,#restart,#exit{font-size:1.5em;padding:.35em 1em;min-height:44px}
+@media(prefers-reduced-motion:no-preference){
+ #book>div{animation:openBook .45s ease-out}
+ #travelers canvas{animation:bob 1.8s ease-in-out infinite alternate}
+ @keyframes openBook{from{opacity:.4;transform:scale(.88)}}
+}
+@media(prefers-reduced-motion:reduce){#travelers{transition:none}}
+#book .play{border-radius:999px}
+#book .play:after{content:'';width:0;height:0;border-top:min(3vw,4vh) solid transparent;border-bottom:min(3vw,4vh) solid transparent;border-left:min(5vw,7vh) solid currentColor;margin-left:6%}
+#book{background:radial-gradient(ellipse,#ffe3a1,#684022)}
+#book:has(#sea:not([hidden])){background:linear-gradient(#45899c,#207778)}
+#travelers canvas{flex-shrink:0}
+#book .play{font-size:1px!important;border-width:4px;box-shadow:0 4px #723b24,inset 0 0 0 3px #fff3b3}
+#book .portrait{overflow:visible}
+#book .portrait canvas{width:100%;height:100%}
+@media(prefers-reduced-motion:no-preference){
+ #sea:not([hidden]):before,#sea:not([hidden]):after{content:'';position:absolute;inset:0 auto 0 0;width:51%;pointer-events:none;background:url(home.webp) left center/200% 100%;z-index:5;animation:openLeft .72s ease-in-out forwards}
+ #sea:not([hidden]):after{left:auto;right:0;background-position:right center;animation-name:openRight}
+ @keyframes openLeft{to{transform:translateX(-104%)}}
+ @keyframes openRight{to{transform:translateX(104%)}}
+ #sea{overflow:hidden}
+ #sea .island[aria-pressed=true] span{animation:flagGlow 1.2s ease-in-out infinite alternate}
+ @keyframes flagGlow{to{box-shadow:0 0 .8em .4em #ffe567}}
+ .seat.arrive .portrait canvas{animation:arrive .55s ease-out}
+ @keyframes arrive{0%{transform:translateY(-46%);opacity:0}65%{transform:translateY(4%) rotate(5deg)}}
+}
+#book .play{border-radius:999px}
+#book .join{font-family:Georgia!important}
+.island span{pointer-events:none}
+#book #sea{overflow:hidden}
+#book .join,#book .remove{z-index:2}
+#book button:focus-visible{outline:4px solid white;outline-offset:3px}
 </style>
-<main><canvas id=left data-action=up1 width=1120 height=630></canvas><canvas id=right data-action=up2 hidden></canvas><button hidden id=back>Ⅱ Paus</button><div hidden id=controls><div><button data-action=slide1 id=slide>Sladda</button><button data-action=rush1 id=rush>Turbo 0/3</button></div><div class=second><button data-action=slide2 id=slide2>Sladda</button><button data-action=rush2 id=rush2>Turbo 0/3</button></div></div>
-<button hidden id=skip>Hoppa över</button><section><img id=crest src="smilla.webp" alt="Smilla"><small><button id=players>1 spelare ⇄</button> <button id=kind>Äventyr ⇄</button>　✦　<span id=cup>Cupen 0/3</span></small><h1>Tekoppsligan</h1><b hidden id=medal></b>
+<main><canvas id=left data-action=up1 width=1120 height=630></canvas><canvas id=right data-action=up2 hidden></canvas><button hidden id=back aria-label="Ⅱ Paus">Ⅱ</button><div hidden id=controls><div><button data-action=slide1 id=slide>Sladda</button><button data-action=rush1 id=rush>Turbo 0/3</button></div><div class=second><button data-action=slide2 id=slide2>Sladda</button><button data-action=rush2 id=rush2>Turbo 0/3</button></div></div>
+<button hidden id=skip aria-label="Hoppa över">»</button><div id=book hidden>
+ <div id=house>
+  <button id=gear aria-label="Inställningar">⚙︎</button>
+  <div id=seats></div>
+  <div id=prizes></div>
+  <button id=travel class=play aria-label="Till skärgården"></button>
+ </div>
+ <div id=sea hidden>
+  <button id=returnHome aria-label="Tillbaka">↶</button>
+  <div id=destinations></div><div id=travelers></div>
+  <button id=sail class=play aria-label="Starta loppet"></button>
+ </div>
+</div>
+<section><button id=settingsBack aria-label="Tillbaka">↶</button><img id=crest src="smilla.webp" alt="Smilla"><small><button id=players>1 spelare ⇄</button> <button id=kind>Äventyr ⇄</button>　✦　<span id=cup>Cupen 0/3</span></small><h1>Tekoppsligan</h1><b hidden id=medal></b>
 <div id=lobby><nav id=chart aria-label="Välj bana"></nav><div><button id=route></button> <b id=goal></b></div>
 <p id=result>Turkos väg ger fart. Samla socker i teet. Undvik röda ringar.</p>
 <p id=prompt>VÄLJ KOPP FÖR ATT STARTA</p>
 <div id=cups><button>A · Lätt</button><button>B · Studsig</button><button>C · Tung</button></div>
 <div id=summary><canvas id=stage width=840 height=232 aria-label="Målgång"></canvas><p id=details></p><p id=tip></p>
-<div hidden id=series></div><button id=again>Kör igen</button><button id=next>Nästa</button><button id=home>Banor</button></div>
+<div hidden id=series></div><button id=again aria-label="Kör igen">↻</button><button id=next aria-label="Nästa">➜</button><button id=home aria-label="Banor">🏝</button></div>
 <div id=tools><button id=map>Karta</button><button id=cabinet>Porslinsskåp</button><button id=volume></button><button id=music></button><button id=how>Så spelar du</button></div></div><div hidden id=guide><p>Håll på banan för att stiga, släpp för att dyka.<br>Två spelare · välj Auto i pausmenyn för automatisk sladd och turbo.<br>Håll Sladda i teet och släpp för ett trick. Tre sockerbitar ger turbo.</p>
 <small>1 · W ELLER MELLANSLAG / D / X　 2 · ↑ / ← / →<br>STIG / SLADDA / TURBO　 P · PAUS</small><p><button id=helpBack>Tillbaka</button></p></div><div id=room hidden>
 <button id=leave>‹ Tillbaka</button><h2 id=heading></h2>
@@ -165,7 +240,7 @@ main.pair>canvas{position:absolute;top:0;width:50%;height:100%}
 </div>
 </section>
 <div id=break hidden><div><h2>En liten tepaus</h2><p id=assist><button id=assist1></button><button id=assist2></button></p><div id=autoHint>Auto sköter sladd och turbo</div>
-<button id=resume>Fortsätt</button><button id=restart>Kör om</button><button id=exit>Banor</button>
+<button id=resume aria-label="Fortsätt">▶</button><button id=restart aria-label="Kör om">↻</button><button id=exit aria-label="Banor">🏝</button>
 <p><button id=sound></button><button id=pauseMusic></button></p></div></div></main>
 <script>
 // Expand the world around the design rectangle, preserving its aspect ratio.
@@ -470,7 +545,7 @@ const panel=document.querySelector('section'),audio=createEffects({
 const $=id=>document.getElementById(id);
 const tracks=['Molnsundet','Skedviken','Valens afton'];
 let advanced=true,pair=false,course=0,m=0,run=false,best=[];
-const bestKey=()=>pair?(advanced?'pairBest':'pairClassicBest'):(advanced?'duelBest':'best');
+const bestKey=()=> 'long-'+(pair?(advanced?'pairBest':'pairClassicBest'):(advanced?'duelBest':'best'));
 const cupKey=()=>pair?(advanced?'pairCup':'pairClassicCup'):(advanced?'duelCup':'cup');
 const modeName=()=>advanced?'Äventyr':'Klassisk';
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('ligan2'+key))??fallback}catch{return fallback}};
@@ -484,9 +559,10 @@ function choose(i){
  course=i;result.textContent=pair?'Håll på din sida för att stiga · 1  W / D / X　 2  ↑ / ← / →':advanced?'Turkos väg ger fart. Samla socker i teet. Undvik röda ringar.':'Följ teet och samla socker till turbon.';
  panel.classList.remove('finished');$('medal').hidden=true;scores();
 }
-const finish=7000,tea=a=>330+105*Math.sin(a/(370-course*38))+52*Math.sin(a/155+course)+course*16*Math.sin(a/103),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-const junctions=[[850,3110,5120],[890,2850,4660],[790,2460,3980]];
-const target=()=>[21,19,17][course];
+const tea=a=>330+105*Math.sin(a/(370-course*38))+52*Math.sin(a/155+course)+course*16*Math.sin(a/103),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const extend=groups=>groups.map(group=>Array.from({length:5},(_,i)=>group.map(a=>a+6600*i)).flat().filter(a=>a<34600));
+const junctions=extend([[850,3110,5120],[890,2850,4660],[790,2460,3980]]);
+const target=()=>[96,92,88][course];
 // League progress stays per mode. Outfits are shared and purely cosmetic.
 const outfits=[
  'Jordgubb',
@@ -673,13 +749,13 @@ document.addEventListener('click',e=>{
 },true);
 $('volume').onclick=$('sound').onclick=()=>{quiet=!quiet;save('quiet',quiet);preferences();if(!quiet){musicPlayer.unlock();audio.unlock();audio.play(['pop'])}};
 $('resume').onclick=()=>pause(false);
-$('exit').onclick=()=>{pause(false);menu();choose(course)};
+$('exit').onclick=()=>{pause(false);menu();showBook(true)};
 $('restart').onclick=()=>{pause(false);begin(m,true)};
 $('again').onclick=()=>{if(complete())newSeries();begin(m,!pair)};
 $('next').onclick=()=>{if(complete())newSeries();choose((course+1)%3);begin(m,false)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
 back.onclick=()=>pause(true);
-$('home').onclick=()=>choose(course);
+$('home').onclick=()=>showBook(true);
 const pictures={};
 const artwork=Promise.all(['morning','coast','dusk','smilla','tea','spoon','sugar','balloon','whale','gull','rower','tail','body','head','china',...['isle','cloud','bloom'].flatMap(n=>[0,1,2].map(i=>n+i))].map(async name=>{
  const img=new Image();img.src=name+'.webp';await img.decode();pictures[name]=img;
@@ -737,7 +813,7 @@ window.onblur=()=>pause(true);
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)pause(true)});
 window.onkeydown=e=>{
  if(!run){
-  if(e.code==='Escape'){if(!$('room').hidden)closeRoom();else if(!$('guide').hidden)help(false)}
+  if(e.code==='Escape'){if(!$('room').hidden)closeRoom();else if(!$('guide').hidden)help(false);else if(!$('book').hidden||!panel.classList.contains('finished'))showBook(false);else showBook(true)}
   return
  }
  if(e.repeat)return;
@@ -752,11 +828,12 @@ function go(){
 skip.onclick=go;
 cups.forEach((b,i)=>b.onclick=()=>{newSeries();begin(i,false)});
 function begin(i,quick){
+ $('book').hidden=true;
  m=i;run=true;paused=false;party=0;usedAssist=false;
  panel.hidden=true;panel.classList.remove('finished');$('medal').hidden=true;
  document.activeElement?.blur();audio.unlock();
  lanes=[makeLane(1,outfit)];
- if(pair)lanes.push(makeLane(2,outfit===1?2:1));
+ if(pair)lanes.push(makeLane(2,blue));
  countdown=(advanced||pair)&&!quick?2.4:0;
  layout();connect();
  if(countdown)audio.play(['tap']);else go()
@@ -776,6 +853,11 @@ function tick(d){
 }
 let awards=[];
 function render(){
+ if(!$('book').hidden){
+  const time=performance.now()/1000;
+  ($('sea').hidden?portraits:tokens).forEach((p,i)=>portrait(p,i,i&&!pair,time));
+  return
+ }
  for(const lane of lanes)lane.render();
  if(!run&&panel.classList.contains('finished'))podium()
 }
@@ -791,7 +873,7 @@ function podium(){
   pod.fillText((awards.length===1?'Smilla':'Spelare '+id)+' · '+seconds(time),0,211);
   pod.translate(0,113-bounce);pod.rotate(.11*Math.sin(age*8+i));
   const h=134,w=h*pictures.smilla.width/pictures.smilla.height;
-  pod.drawImage(pictures.smilla,-w/2,-85,w,h);
+  pod.drawImage(id===2?kotte.smilla:pictures.smilla,-w/2,-85,w,h);
   pod.drawImage(porcelain[skin],-44,-1,88,57);
   if(first){pod.fillStyle='#bd791c';pod.font='42px Georgia';pod.fillText('✦',102,-34)}
   pod.restore()
@@ -802,7 +884,7 @@ function finishRace(){
  const delta=pair?Math.round(a.time*1000)-Math.round(b.time*1000):0;
  $('series').hidden=!pair;
  if(pair){if(complete())newSeries();scoreRound(delta)}
- $('again').textContent=pair?(complete()?'Ny match':'Samma bana'):'Kör igen';
+ $('again').textContent='↻';
  const photo=pair&&Math.abs(delta)<=350;
  const fastest=Math.min(...times),won=pair||fastest<=target();
  const title=pair?(delta===0?'Oavgjort!':'Spelare '+(delta<0?1:2)+' vann!'):won?'Guld!':'I mål!';
@@ -827,7 +909,7 @@ function finishRace(){
  $('medal').textContent=(photo?'Målfoto · ':'')+title+(delta?' · '+seconds(Math.abs(delta)/1000):'');
  result.textContent=pair?'1 · '+seconds(a.time)+'　✦　2 · '+seconds(b.time):tracks[course]+' · '+seconds(a.time)+(fresh?' · Rekord!':'');
  $('details').textContent=prize?'Nytt i porslinsskåpet · '+outfits[course+1]:pair?(usedAssist?'Auto · inget rekord sparas':'Samma kopp · '+tracks[course]):a.stats();
- $('next').textContent='Nästa · '+tracks[(course+1)%3];
+ $('next').textContent='➜';
  party=performance.now();podium()
 }
 function seconds(s){return s.toFixed(3).replace('.',',')+' s'}
@@ -839,12 +921,14 @@ $('players').onclick=()=>{
 mountLandscape(root,(w,h)=>{width=w;height=h;layout()});
 // Each lane owns its own simulation, camera and animation state.
 function makeLane(id,outfit){
+ // Best distance at 3600 fixed steps among the recorded steering policies.
+ const finish=(advanced?[32905,32530,32534.9]:[33564.3,32736.1,32262.3])[course];
  const place=()=>({pan:id===1?-.65:.65,gain:.73});
  function cue(events,position){audio.play(events,pair?place:position)}
  const canvas=$(id===1?'left':'right'),c=canvas.getContext('2d');
  const slide=$(id===1?'slide':'slide2'),rush=$(id===1?'rush':'rush2');
- slide.textContent='Sladda';slide.style.setProperty('--fill','0%');
- rush.textContent='Turbo 0/3';rush.classList.remove('ready');
+ slide.textContent='↝';slide.style.setProperty('--fill','0%');
+ rush.textContent='⚡ ○○○';rush.classList.remove('ready');
  let x=0,y=310,v=0,t=0,held=false,sugar=0,boost=0,seen=new Set();
  let drift=false,charge=0,flip=0,stock=0,tricks=0,toast='',ttl=0,points=[],spring=0,chain=0,land=0,lap=0;
  const player={finish:Infinity,power:0,bump:-10,bonuses:0,events:0};
@@ -887,7 +971,7 @@ function pathY(a){
 }
 const near=()=>Math.abs(y-pathY(x))<47;
 const eventY=(a,time)=>tea(a)-58+86*Math.sin(time*(1.9+course*.3)+a*.01);
-const obstacles=[[1960,4090,6100],[1790,3720,5880],[1580,3200,5690]];
+const obstacles=extend([[1960,4090,6100],[1790,3720,5880],[1580,3200,5690]]);
 function cross(r,from,to,height,d){
  for(const mid of junctions[course]){
   if(from<mid&&to>=mid&&Math.abs(height-high(mid))<58){
@@ -1025,7 +1109,7 @@ function startingGrid(){
  c.restore();x=old;
  c.save();c.textAlign='center';
  badge(W/2-195,38-offset,390,60);
- label(pair?'Spelare '+id+' · '+(id===1?'W / D / X':'↑ / ← / →'):tracks[course],W/2,78-offset,32);
+ label(pair?(id===2?'Kotte':'Smilla')+' · '+(id===1?'W / D / X':'↑ / ← / →'):tracks[course],W/2,78-offset,32);
  dot(W/2,172,46,id===1?'#a33243':'#14666b');
  label(countdown>1.8?'✦':String(Math.ceil(countdown/.6)),W/2,193,58,'#fff8df');
  badge(W/2-240,460,480,50);
@@ -1077,16 +1161,16 @@ function update(d){
    spring++;
    if(Math.abs(tea(x)-y)<47&&!flip){launch=t;flip=.64;v=-325;boost=Math.max(boost,.6);say('Skedkatapult!');cue(['spin'])}
  }
- for(let a=450;a<finish;a+=480)if(!seen.has(a)&&Math.hypot(a-x,tea(a)-y)<52){
+ for(let a=450;a<finish;a+=480)if(Math.abs(a-x)<52&&!seen.has(a)&&Math.hypot(a-x,tea(a)-y)<52){
   picked=t;seen.add(a);sugar++;stock=Math.min(6,stock+1);cue([stock===3?'full':'pop']);
   if(stock===3)say('Turbo redo!')
  }
  trackRace(d,previousX);pose(d);
  lap++;
  points.unshift([x,y,boost>0,sliding]);points.length=Math.min(24,points.length);
- slide.textContent=charge>=.55?'Släpp!':drift&&!sliding?'Sök teet':'Sladda';
+ slide.textContent=charge>=.55?'↻ ✦':drift&&!sliding?'↓':'↝';
  slide.style.setProperty('--fill',Math.min(100,100*charge/.55)+'%');
- rush.textContent=stock>=3&&boost>.6?'Vänta…':stock>=3?'Turbo ×'+Math.floor(stock/3):'Turbo '+stock+'/3';rush.classList.toggle('ready',stock>=3&&boost<=.6);
+ rush.textContent=boost>.6?'⚡ …':stock>=3?'⚡⚡':'⚡ '+'●'.repeat(stock)+'○'.repeat(3-stock);rush.classList.toggle('ready',stock>=3&&boost<=.6);
  if(x>=finish*.78)musicPlayer.accelerate();
 
  }
@@ -1150,11 +1234,11 @@ function silk(p,neck){
    a-=len*Math.cos(angle);b+=len*Math.sin(angle);path.lineTo(a,b);rim.lineTo(a,b-2+Math.sin(i*.65+(reduced.matches?0:t*7))*1.6)
   }
   c.save();c.lineJoin='round';c.lineCap='round';
-  for(const [width,shade] of [[11,outfit?'#33254a':'#861d22'],[8,glazes[outfit]||(j?'#bd2521':'#e73527')],[2,outfit?'#ffebc1':'#ff8360']]){
+  for(const [width,shade] of [[11,outfit?'#33254a':'#861d22'],[8,id===2?'#146fb0':(j?'#bd2521':'#e73527')],[2,outfit?'#ffebc1':'#ff8360']]){
    c.lineWidth=width;c.strokeStyle=shade;c.stroke(width===2?rim:path)
   }
   c.restore();
-  for(let k=-1;k<=1;k++){c.beginPath();c.moveTo(a,b+3*k);c.lineTo(a-6,b+4*k);c.lineWidth=1.6;c.strokeStyle=glazes[outfit]||'#ac2120';c.stroke()}
+  for(let k=-1;k<=1;k++){c.beginPath();c.moveTo(a,b+3*k);c.lineTo(a-6,b+4*k);c.lineWidth=1.6;c.strokeStyle=id===2?'#114788':'#ac2120';c.stroke()}
  }
 }
 function spray(){
@@ -1202,7 +1286,7 @@ function pose(dt){
  pan+=((340-y)*.062-pan)*smooth;
 }
 function art(name,a,b,height,angle=0,anchor=.5){
- const image=name==='china'?porcelain[outfit]:pictures[name],w=height*image.width/image.height;
+ const image=name==='china'?porcelain[outfit]:(id===2&&kotte[name]||pictures[name]),w=height*image.width/image.height;
  c.save();c.translate(a,b);c.rotate(angle);
  c.drawImage(image,-w*anchor,-height/2,w,height);c.restore()
 }
@@ -1325,6 +1409,7 @@ function ribbon(){
 }
 function racing(){
  if(course)for(let a=1350;a<finish;a+=1950){
+  if(a<x-600||a>x+W+300)continue;
   c.save();c.translate(a-x+210,screenY(tea(a))+19);const age=t-launch;
   c.rotate(-.27+(reduced.matches?0:.46*Math.sin(age*27)*Math.exp(-age*5)));
   c.drawImage(pictures.spoon,-252,-29,314,63);c.restore()
@@ -1424,7 +1509,7 @@ function render(){
 
  if(pair){
   c.save();c.textAlign='center';
-  const tag=id===1?90:W-90;badge(tag-70,12,140,48);label((assisted[id-1]?'Auto ':'Spelare ')+id,tag,45,24,id===1?'#ab3243':'#116467');
+  const tag=id===1?90:W-90;badge(tag-70,12,140,48);label((id===1?'Smilla':'Kotte')+(assisted[id-1]?' ✦':''),tag,45,24,id===1?'#ab3243':'#116467');
   for(let n=0;n<2;n++)dot(tag-14+n*28,77,9,wins[id-1]>n?'#ffcd42':'#43294399');
   if(player.finish<Infinity&&lanes.some(l=>!l.done)){badge(W/2-175,H/2-35,350,70);label('I mål · '+seconds(player.finish),W/2,H/2+10,32)}
   c.restore()
@@ -1436,10 +1521,115 @@ return {render,resize,step,cancel,say,canvas,skin:outfit,
  state:()=>({x,y,t,held,drift,stock,charge,boost,tricks,boosts,sugar,flip,gate,bonuses:player.bonuses,near:near(),tea:tea(x+70),high:high(x+70),v,land,elapsed:puppet.elapsed})
 }
 }
+// Cache Kotte's grey coat and blue scarf once for the shelf, race and podium.
+const kotte={};
+function coat(){
+ for(const key of ['body','head','tail','smilla']){
+  const src=pictures[key],dst=document.createElement('canvas');
+  dst.width=src.width;dst.height=src.height;
+  const ctx=dst.getContext('2d');ctx.drawImage(src,0,0);
+  const bitmap=ctx.getImageData(0,0,dst.width,dst.height),pixels=bitmap.data;
+  for(let i=0;i<pixels.length;i+=4){
+   const r=pixels[i],g=pixels[i+1],b=pixels[i+2],grey=.42*r+.46*g+.12*b;
+   if(r>g*1.65&&b>g*.7){pixels[i]=b;pixels[i+1]=r*.59;pixels[i+2]=r}
+   else{pixels[i]=grey*1.03;pixels[i+1]=grey;pixels[i+2]=grey*.96}
+  }
+  ctx.putImageData(bitmap,0,0);kotte[key]=dst
+ }
+}
+let blue=read('blue',1);
+if(!Number.isInteger(blue)||!outfits[blue]||blue<0)blue=1;
+function portrait(canvas,id,empty,time){
+ const ctx=canvas.getContext('2d'),skin=id?blue:outfit,images=id?kotte:pictures;
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,480,420);
+ ctx.save();ctx.translate(240,263);ctx.scale(id?-1:1,1);
+ function draw(img,x,y,h,r=0){
+  const w=h*img.width/img.height;ctx.save();ctx.translate(x,y);ctx.rotate(r);
+  ctx.drawImage(img,-w/2,-h/2,w,h);ctx.restore()
+ }
+ const u=reduced.matches?0:time+id;
+ ctx.fillStyle="#f8d994";ctx.beginPath();ctx.ellipse(0,128,172,18,0,0,7);ctx.fill();
+ if(!empty){
+  draw(images.tail,-78,-121,208,.09*Math.sin(u*2.7));
+  draw(images.body,-5,-91,171);
+  ctx.strokeStyle=id?'#1a78ad':'#c92b24';ctx.lineCap='round';ctx.lineWidth=19;
+  ctx.beginPath();ctx.moveTo(63,-119);ctx.bezierCurveTo(-31,-102,-82,-171+14*Math.sin(u*4),-195,-122+16*Math.sin(u*4));ctx.stroke();
+  const y=-177+5*Math.sin(u*3);
+  draw(images.head,40,y,140,.07*Math.sin(u*2));
+  if(!reduced.matches&&u%3.8<.12){
+   ctx.fillStyle=id?'#998f82':'#ce742f';ctx.beginPath();ctx.ellipse(70,y+2,18,14,0,0,7);ctx.fill();
+   ctx.strokeStyle='#46271e';ctx.lineWidth=5;ctx.beginPath();ctx.arc(70,y-7,14,.4,2.7);ctx.stroke()
+  }
+ }
+ draw(porcelain[skin],-20,29,201);ctx.restore()
+}
+const portraits=[],tokens=[];
+function button(parent,cls,text,name,click){
+ const node=document.createElement('button');node.className=cls;node.textContent=text;
+ node.setAttribute('aria-label',name);node.onclick=click;parent.append(node);return node
+}
+function changeSkin(id,dir){
+ const choices=outfits.map((_,i)=>i).filter(i=>earned(i)||i===1);
+ const current=id?blue:outfit;
+ const index=choices[(choices.indexOf(current)+dir+choices.length)%choices.length];
+ if(id)blue=index;else outfit=index;
+ save(id?'blue':'outfit',index)
+}
+function join(value){
+ $('seats').lastChild.classList.toggle('arrive',value&&!pair);
+ if(pair!==value)$('players').click();
+ for(const b of $('seats').lastChild.querySelectorAll('.arrow,.remove'))b.hidden=!pair;
+ $('seats').querySelector('.join').hidden=pair;
+ tokens[1].hidden=!pair;
+ portraits[1].parentNode.setAttribute('aria-label',pair?'Byt Kottes kopp':'Lägg till Kotte')
+}
+function setupBook(){
+ coat();
+ for(let id=0;id<2;id++){
+  const seat=document.createElement('div');seat.className='seat';$('seats').append(seat);
+  const frame=button(seat,'portrait','','Byt Smillas kopp',()=>id&&!pair?join(true):changeSkin(id,1));
+  const pic=document.createElement('canvas');pic.width=480;pic.height=420;frame.append(pic);portraits.push(pic);
+  const token=pic.cloneNode();tokens.push(token);$('travelers').append(token);
+  button(seat,'arrow','‹','Föregående kopp',()=>changeSkin(id,-1));
+  button(seat,'arrow forward','›','Nästa kopp',()=>changeSkin(id,1));
+  if(id){
+   button(seat,'join','+','Spela tillsammans',()=>join(true));
+   button(seat,'remove','−','Spela själv',()=>join(false))
+  }
+ }
+ tracks.forEach((name,i)=>button($('destinations'),'island','',name,()=>destination(i)).append(document.createElement('span')));
+ $('gear').onclick=()=>{$('book').hidden=true;panel.hidden=false;choose(course)};
+ $('settingsBack').onclick=()=>showBook(false);
+ $('travel').onclick=()=>showBook(true);
+ $('returnHome').onclick=()=>showBook(false);
+ $('sail').onclick=()=>{newSeries();begin(m,false)};
+ $('book').addEventListener('click',()=>{audio.unlock();audio.play(['tap'])});
+}
+function destination(i){
+ course=i;scores();
+ const [left,top]=[[17,68],[49,85],[75,60]][i];
+ Object.assign($('travelers').style,{left:left+'%',top:top+'%'});
+ const cleared=read(cupKey(),[]);
+ Array.from($('destinations').children).forEach((b,j)=>{
+  b.setAttribute('aria-pressed',String(i===j));b.firstChild.textContent=cleared[j]?'★':'🏁'
+ })
+}
+function showBook(map){
+ closeRoom();$('guide').hidden=true;$('lobby').hidden=false;
+ panel.classList.remove('finished');panel.hidden=true;
+ $('book').hidden=false;$('house').hidden=map;$('sea').hidden=!map;
+ join(pair);destination(course);
+ $('prizes').replaceChildren();
+ tracks.forEach((_,i)=>{
+  if(earned(i+1)){const star=document.createElement('b');star.textContent='★';$('prizes').append(star)}
+  const src=read('finishPhoto'+i,null);
+  if(src){const img=new Image();img.src=src;$('prizes').append(img)}
+ })
+}
 document.querySelectorAll('#cups button').forEach(b=>b.disabled=true);
 artwork.then(()=>{
  paintSets();
  document.querySelectorAll('#cups button').forEach(b=>b.disabled=false);
- menu();render();createLoop({update:tick,render}).start()
+ setupBook();menu();showBook(false);render();createLoop({update:tick,render}).start()
 }).catch(()=>{result.textContent='Bilderna kunde inte laddas. Ladda om sidan.'});
 </script>

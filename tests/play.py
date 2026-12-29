@@ -6,7 +6,14 @@ with sync_playwright() as pw:
  errors=[]
  p.on('pageerror',lambda e: errors.append(str(e)))
  p.goto(sys.argv[1])
- p.wait_for_selector('h1:text("Tekoppsligan")')
+ p.wait_for_selector('#travel')
+ assert p.evaluate('!pair')
+ p.tap('.join');assert p.evaluate('pair')
+ p.tap('.remove');assert p.evaluate('!pair')
+ p.tap('#travel');p.locator('.island').nth(2).tap()
+ assert p.evaluate('course===2')
+ p.tap('#sail');p.tap('#skip');p.tap('#back');p.tap('#exit')
+ p.tap('#returnHome');p.tap('#gear')
  def shot(n):
   if os.getenv('SHOTS'):p.screenshot(path='/tmp/tea'+str(n)+'.jpg')
  p.wait_for_function("document.querySelectorAll('#cups button:enabled').length===3")
@@ -63,7 +70,7 @@ with sync_playwright() as pw:
  p.evaluate('async()=>{if(document.fullscreenElement)await document.exitFullscreen()}')
  for w,h in [(390,844),(1024,768),(1280,800),(1366,768),(844,390)]:
   p.set_viewport_size(dict(width=w,height=h))
-  p.locator('#cups button').first.tap()
+  p.tap('#sail')
   p.tap('#skip')
   p.wait_for_function("()=>Math.abs(document.getElementById('left').getBoundingClientRect().width-(innerWidth>innerHeight?innerWidth/2:innerWidth))<2")
   assert p.evaluate("()=>['slide','slide2','rush','rush2'].every(id=>Math.min($(id).offsetHeight,$(id).offsetWidth)>=44)")
@@ -82,7 +89,7 @@ with sync_playwright() as pw:
     if(on)down.add(code);else down.delete(code);
     window.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code}))
    }
-   for(let frame=0;frame<2200&&run;frame++){
+   for(let frame=0;frame<9000&&run;frame++){
     racers.forEach((lane,i)=>{
      if(lane.done)return;
      const s=lane.state(),policy=i?b:a;
@@ -115,13 +122,13 @@ with sync_playwright() as pw:
  print(trials)
  assert len(trials)==18 and all(row[4] and row[5] for row in trials)
  assert all(row[7] for row in trials if row[0])
- p.tap('#home');p.tap('#cabinet')
+ p.tap('#home');p.tap('#returnHome');p.tap('#gear');p.tap('#cabinet')
  assert p.locator('#album img').count()==3
  p.locator('#shelf button').nth(1).tap();p.tap('#action')
  p.reload()
  p.wait_for_function('porcelain.length===4')
  assert p.evaluate("outfit===1&&read('pairCup',[]).filter(Boolean).length===3")
- p.tap('#map');p.locator('#atlas button').nth(1).tap();p.tap('#action')
+ p.tap('#gear');p.tap('#map');p.locator('#atlas button').nth(1).tap();p.tap('#action')
  assert p.evaluate('course===1')
  p.emulate_media(reduced_motion='reduce')
  p.tap('#kind')
@@ -131,19 +138,18 @@ with sync_playwright() as pw:
  assert p.evaluate('!pair&&!advanced&&lanes[0].state().elapsed===0')
  p.keyboard.up('Space')
  p.tap('#back');p.tap('#exit')
- p.tap('#kind')
- p.tap('#players')
- p.locator('#cups button').first.tap()
+ p.tap('#returnHome');p.tap('#gear');p.tap('#kind');p.tap('#settingsBack')
+ p.tap('.join');p.tap('#travel');p.tap('#sail')
  p.wait_for_function('countdown===0')
  assert p.evaluate("lanes.length===2&&musicPlayer.state()[0]===course+1")
  p.tap('#back');p.tap('#exit')
- p.locator('#cups button').first.tap()
+ p.tap('#sail')
  p.tap('#skip');p.tap('#back');p.tap('#assist2')
  assert p.evaluate('!assisted[0]&&assisted[1]')
  p.tap('#resume')
  assert p.evaluate("""()=>{
   const racers=lanes;
-  for(let i=0;i<2000&&run;i++){
+  for(let i=0;i<9000&&run;i++){
    const s=racers[1].state();
    const held=s.y+s.v*.23>s.tea;
    if(held!==s.held)window.dispatchEvent(new KeyboardEvent(held?'keydown':'keyup',{code:'ArrowUp'}))

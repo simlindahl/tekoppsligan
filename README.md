@@ -1,4 +1,12 @@
 # Tekoppsligan · Smillas skärgårdscup
+
+## Premium Labs XLIX · Porslinsskåpet och skärgården
+
+Tryck på den tomma koppen för att bjuda in Kotte. Minus låter honom kliva ur. Pilarna byter porslin separat. Smilla behåller sin röda halsduk och Kotte sin blå. Den blå koppen är tillgänglig direkt i startskåpet. Upplåsta färger och de senaste målfotona sparas på enheten.
+
+Den gula pilen öppnar kartan. Tryck på en ö och sedan på den gröna pilen för att starta. Kugghjulet öppnar de mer avancerade valen. De nya banorna har egna rekord. Tidigare medaljer finns kvar.
+
+Med en lokal server igång ger `python tests/minute.py http://localhost:8123` 90 simulerade försök i WebKit. För varje bana och läge ligger den snabbaste uppmätta körningen på 60 sekunder, exklusive nedräkning. Tiden följer fysiken och är inte låst. Andra strategier kan slå referensen. Guldgränserna är 96, 92 och 88 sekunder.
 ## Premium Labs XLVIII · Först till två
 
 Två spelare kör en match tills någon har två vinster. Oavgjort ger ingen poäng. Välj samma bana eller gå vidare till nästa för att behålla poängen. Att välja kopp från banmenyn börjar en ny match.
@@ -30,7 +38,7 @@ Håll på din halva för att stiga och släpp för att dyka. Håll Sladda i teet
 
 I Äventyr ger den turkosa vägen medvind och röda ringar varnar för hinder. Tryck inom 180 ms efter start för en fartbonus. Klassisk har direktstart och saknar fartvägar och rörliga hinder.
 
-Solo ger guld inom 21, 19 respektive 17 sekunder. För två spelare räknas banan när båda är i mål. Kortast tid vinner, samma millisekund ger oavgjort. Inom 350 ms sparas ett delat målfoto på enheten. Rekord gäller snabbaste tid per bana, kopp, antal spelare och läge. Tidigare solorekord och samlarföremål följer med. Gamla spår läses inte och nya spelas inte in.
+Solo ger guld inom 96, 92 respektive 88 sekunder. För två spelare räknas banan när båda är i mål. Kortast tid vinner, samma millisekund ger oavgjort. Inom 350 ms sparas ett delat målfoto på enheten. Rekord gäller snabbaste tid per bana, kopp, antal spelare och läge. Tidigare solorekord och samlarföremål följer med. Gamla spår läses inte och nya spelas inte in.
 
 ## Var går gränsen mot PlayKit?
 
