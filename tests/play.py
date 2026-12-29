@@ -10,7 +10,7 @@ with sync_playwright() as pw:
  def shot(n):
   if os.getenv('SHOTS'):p.screenshot(path='/tmp/tea'+str(n)+'.jpg')
  p.wait_for_function("document.querySelectorAll('#cups button:enabled').length===3")
- assert p.evaluate("Object.values(pictures).filter(i=>i.naturalWidth>0).length===18")
+ assert p.evaluate("Object.values(pictures).filter(i=>i.naturalWidth>0).length===27")
  p.wait_for_timeout(450)
  for i in [2,1,0]:
   p.locator('#chart button').nth(i).tap()
@@ -18,9 +18,9 @@ with sync_playwright() as pw:
  shot('menu')
  p.locator('#cups button').first.tap()
  p.tap('#back')
- before=p.evaluate('[x,y,t,stock]')
+ before=p.evaluate('[x,y,t,stock,puppet.elapsed,puppet.tail.angle]')
  p.wait_for_timeout(300)
- assert p.evaluate('[x,y,t,stock]')==before
+ assert p.evaluate('[x,y,t,stock,puppet.elapsed,puppet.tail.angle]')==before
  shot('pause')
  p.tap('#sound');p.tap('#shadow')
  assert p.evaluate('quiet&&!showGhost')
@@ -66,6 +66,8 @@ with sync_playwright() as pw:
       if(stock>=3&&boost<=0){turbo();used++}
       update(1/60)
      }
+     const joints=[puppet.head,puppet.tail,puppet.pitch,puppet.sink,...puppet.ribbons.flat()];
+     if(!joints.every(j=>Number.isFinite(j.angle)&&Number.isFinite(j.speed))||puppet.drops.length>54)throw Error('Rig');
      return {course,m,t,spins,tricks,used,run}
     }""",timed)
     print(data)
@@ -97,6 +99,7 @@ with sync_playwright() as pw:
   p.set_viewport_size(dict(width=w,height=h))
   p.wait_for_function("()=>{const r=document.querySelector('canvas').getBoundingClientRect();return Math.abs(r.width-innerWidth)<1 && Math.abs(r.height-innerHeight)<1 && r.x<1 && r.y<1}")
   p.locator("#cups button").first.tap()
+  assert p.evaluate('puppet.elapsed===0 && reduced.matches')
   shot(w);p.locator('#rush').tap();p.tap("#back");p.tap("#exit")
  assert not errors,errors
  b.close()

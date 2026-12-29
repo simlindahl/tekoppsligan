@@ -31,3 +31,9 @@ Spelregler och rekordformat är oförändrade. Det fjädrande kameraföljet och 
 - XXIII. Ljud och spöke kan stängas av i pausmenyn. Inställningar sparas lokalt.
 - XXIV. Resultatet visar tid i teströmmen, turboanvändning och längsta tricksvit med ett tips för nästa försök.
 - XXV. Kör direkt igen eller gå till nästa bana med samma kopp.
+
+## XXVI · Vind i halsduken
+
+Smillas huvud, svans, kropp och kopp har varsin fjädrande rörelse. Halsdukens två ändar följer 13 respektive 11 leder. Landningar sätter fart på droppar som fortsätter i banans koordinater. Det visuella systemet läser spelstegen och påverkar inte loppet.
+
+Tre målade motiv per bana används till två molnskikt, öar och växter. Skikten passerar med 5,4 %, 16,4 %, 39 % och 124 % av banans hastighet. Minskad rörelse håller de nya skikten stilla och stänger av fjädring och stänk. Paus fryser även miljöns animationstid.
