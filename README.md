@@ -20,3 +20,14 @@ Håll inne på banan eller mellanslag för att stiga, släpp för att dyka. Väl
 X delar upp maskoten i huvud, kropp, svans, halsduk och porslin. XI ger teet ånga, bubblor, svall och stänk. XII flyttar ballonger, val och förgrund oberoende av landskapet. XIII kopplar zoom och kamerarörelse till sladd, fart och landning. XIV ger varje bana ett eget rörligt ljus. XV inför direktval av bana på tre porslinsfat och en segerpanel. XVI låter en mås, en roddare och en fallskärm dyka upp under loppen. XVII begränsar partikelmängden och testar även minskad rörelse.
 
 Spelregler och rekordformat är oförändrade. Det fjädrande kameraföljet och testet av simuleringsspår är kandidater för återanvändning i PlayKit. Figurdelar och teets rörelser är spelspecifika.
+
+## XVIII–XXV · Ett lopp till
+
+- XVIII. Sladdmätaren fylls på 0,55 s och en ton markerar när det går att släppa.
+- XIX. En streckad ring visar ungefär var Smilla kan fånga teströmmen efter en piruett.
+- XX. Tre platser visar socker till nästa laddning. En stapel visar pågående fartbonus.
+- XXI. Flaggorna vid 25, 50 och 75 procent jämför med personbästaspåret. Utan spår används jämn målfart för rivalens sluttid. Minus betyder före. Spöket samplas vid 20 Hz och passagetiden interpoleras.
+- XXII. Tryck P eller Paus för att vila, köra om eller välja bana. Loppet pausas även när fönstret förlorar fokus.
+- XXIII. Ljud och spöke kan stängas av i pausmenyn. Inställningar sparas lokalt.
+- XXIV. Resultatet visar tid i teströmmen, turboanvändning och längsta tricksvit med ett tips för nästa försök.
+- XXV. Kör direkt igen eller gå till nästa bana med samma kopp.
