@@ -229,3 +229,27 @@ Kör tests/upptag.py med adressen till en lokal spelserver i en ny webbläsarkon
 | Vald blandning | 44 / 7 / 13 | 24 | 84,8 % | 62,50 s |
 
 En separat spärr på fem sekunder för räddningen låter den bryta den längre pausen mellan studsar. En sekund efter ett trick är alltid fredad. Mätningarna är simuleringar. Upplevd spelglädje, begriplighet och kamerakomfort behöver bedömas i spel med barn.
+
+## Premium Labs XCV–CIV · Spelkänsla 2.0
+
+Kantkontakten per kopp från PR 12 kompletteras med mjuk inbromsning. Korta effekter delar nu en budget på fem samtidiga ljudhändelser med fyra reserverade platser för viktiga signaler. Ett ljud kan bestå av flera oscillatorer. Identiska effekter tätt efter varandra slås samman även i delad vy. Ljudmattan för te och vind har egna kanaler. Volym och tonhöjd varierar lätt för små plask. Turbon och hinderförvarningen har varsin redundant effekt borttagen.
+
+Kameran kräver 180 ms närhet för att slå ihop vyerna. Vid 300 enheters avstånd delar den direkt. Mindre zoom och skakning, hela sekunder under färd och färre textskyltar ger mer utrymme för banan. Sluttider och rekord har full precision. Pausmenyn visar hand och sköld för manuellt läge och Auto. Hjälpen är individuell och föraren kan styra uppåt direkt. Effektivare sökning efter synliga sockerbitar och färre uppdateringar av knapparna minskar arbetet per bildruta.
+
+### Den gyllene minuten
+
+Första fem sekunderna ger plats åt styrningen. Kannan syns 5–9,3 s och nästa scen vid 10 s. Därefter tar vägval och banans egna hinder vid. Upptåg vid 26 och 42 s följs av snabbare musik vid 75 procent av sträckan och målflaggor längs kanterna sista 8,5 procenten. Slutspurten följer avståndet även i långsamma lopp.
+
+### Kontroll mot PR 12
+
+Kör tests/feel.py med speladressen som argument. Nio kombinationer av koppmodell och bana per läge, 720 steg vid 60 Hz. Manuellt test med sex sekunder nedåt och sedan sex uppåt. Separat Auto-test utan knapptryck. Sök minsta studs utan längre tid tillbaka 24 enheter från kanten, kontrollera även vattenkontakt och bästa tid.
+
+| Variant | Största återstuds | Kontakt med Auto | Steg för återgång totalt |
+|---|---:|---:|---:|
+| PR 12 | 49,19 | 35,9 % | 105 |
+| A · 32 enheter, studs 0,32, hjälp 10 | 8,00 | 42,7 % | 105 |
+| B · 14 enheter, ingen studs, hjälp 16 | 0 | 43,8 % | 105 |
+
+B valdes. tests/edges.py kontrollerar ljudanrop för båda spelarna. tests/minute.py provar 90 kombinationer, bästa simulerade tid per bana och läge var 60 s inom 0,01 s. tests/feel.py kontrollerar även att kort närhet inte slår ihop vyer och att en segersignal går igenom vid full bakgrundsbudget. Gränsvärdena är spelval. Eventuell återanvändning i PlayKit bör avse själva prioriteringsmekanismen.
+
+Två körningar i omvänd ordning av tests/gouache.py gav följande medianer vid full dekor. 108 prov per körning i Chromium 1024 × 768 med pixelavläsning. Ensam före 19,3 och 15,3 ms, efter 15,4 och 17,7 ms. Delad vy före 32,2 och 18,3 ms, efter 25,6 och 17,5 ms. JS-heap varierade cirka 4–9 MB. Skillnaderna mellan körningarna är stora. Det här styrker varken en generell prestandavinst eller 60 fps på fysisk surfplatta.

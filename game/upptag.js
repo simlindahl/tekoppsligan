@@ -18,11 +18,11 @@ const Playtime=(()=>{
  }
  // The pouring lip makes an optional upper stream. It never replaces the ordinary route.
  function river(t,dx){
-  return 3<t&&t<7.3?Math.sin(Math.PI*(t-3)/4.3)*(100+19*Math.sin(dx/62+t*4)):0
+  return 5<t&&t<9.3?Math.sin(Math.PI*(t-5)/4.3)*(100+19*Math.sin(dx/62+t*4)):0
  }
  function event(t){
-  if(t>=3&&t<7.3)return [0,(t-3)/4.3];
-  const starts=api.profile==='A'?[8,20,34,48]:api.profile==='C'?[8,39]:[8,26,45];
+  if(t>=5&&t<9.3)return [0,(t-5)/4.3];
+  const starts=api.profile==='A'?[10,20,34,48]:api.profile==='C'?[10,39]:[10,26,42];
   const i=starts.findIndex(a=>t>=a&&t<a+4);
   return i<0?null:[shows[course][(round+i)%4],(t-starts[i])/4]
  }
@@ -66,7 +66,7 @@ const Playtime=(()=>{
   lock=cool;contact=pass=0
  }
  function cube(t,j){
-  const f=((t-3)/4.3-.57)*3-j*.033;
+  const f=((t-5)/4.3-.57)*3-j*.033;
   if(f>0&&f<1)return [498-f*(200+17*j),178-320*f*(1-f)+f*f*218,f]
  }
  function draw(c,W,x,t,line,y,impact,jump,star,collected){
