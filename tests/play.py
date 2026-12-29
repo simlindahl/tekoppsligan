@@ -16,6 +16,9 @@ with sync_playwright() as pw:
   p.locator('#chart button').nth(i).tap()
   assert p.evaluate('course')==i
  shot('menu')
+ p.tap('#how');assert p.locator('#guide').is_visible()
+ p.tap('#helpBack');p.tap('#volume');assert p.evaluate('quiet')
+ p.tap('#volume');assert p.evaluate('!quiet')
  p.tap('#kind')
  assert p.evaluate('!duel')
  p.tap('#kind')

@@ -43,3 +43,9 @@ Tre målade motiv per bana används till två molnskikt, öar och växter. Skikt
 Duell är förvalt. Håll inne för att nå den turkosa luftströmmen vid vägvalen eller följ teet och samla socker till turbon. Röda ringar varnar för rörliga hinder som även rivalerna kan träffa. Kaninen, musen och katten väljer väg och använder sin turbo vid olika tillfällen.
 
 Välj Klassisk på startskärmen för den tidigare körningen. Lägena sparar rekord och spöken separat.
+
+## Premium Labs XXXI–XXXIV
+
+Vindbruset följer dyk, sladd och turbo. I Duell hörs en varning från höger 290 banenheter före hindret. Kaka, vind och vatten har egna träffljud. En klang markerar tredje sockerbiten.
+
+Välj bana på bildkorten och starta via koppens rekordknapp. Så spelar du visar kontrollerna. Ljudvalet sparas och delas mellan startmenyn och tepausen.
