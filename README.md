@@ -1,4 +1,22 @@
 # Tekoppsligan · Smillas skärgårdscup
+## Premium Labs XLVIII · Först till två
+
+Två spelare kör en match tills någon har två vinster. Oavgjort ger ingen poäng. Välj samma bana eller gå vidare till nästa för att behålla poängen. Att välja kopp från banmenyn börjar en ny match.
+
+Pausa och välj Auto för en spelare som bara vill styra höjden. Auto sköter sladd och turbo. Valet gäller tills ni ändrar det eller laddar om. Ett lopp där Auto använts kan ge medalj men sparar inget tidsrekord.
+
+### Räckvidd på surfplatta
+
+Kör `python tests/reach.py http://localhost:8123` med WebKit. Största avstånd från nedre ytterhörnet till en knappmitt på samma sida, i CSS-pixlar. Lägre är bättre för grepp nära hörnen. Testet kräver minst 44 × 44 och att varje knapp ligger på rätt sida.
+
+| Placering | 844×390 | 1024×768 | 1280×800 | 1366×768 | 1440×900 |
+|---|---:|---:|---:|---:|---:|
+| Ursprunglig | 263 | 332 | 404 | 425 | 444 |
+| Ytterkant, rad | 180 | 219 | 233 | 234 | 238 |
+| Ytterkant, kolumn | 114 | 138 | 147 | 145 | 160 |
+| Anpassad | 158 | 130 | 141 | 138 | 154 |
+
+På skärmar med kortsida upp till 500 px används en rad för att hålla mer av banan fri i höjdled. Måtten är en geometrisk uppskattning. Komfort, upplevd rättvisa och spelglädje behöver bedömas av två personer på en riktig surfplatta.
 
 Välj **1 spelare** eller **2 spelare** på startskärmen. Två personer delar en surfplatta eller en dator. Välj samma koppmodell för båda och kör på varsin skärmhalva. Varje spelare har egen kamera, eget socker och egna hinderträffar.
 

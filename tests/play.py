@@ -137,5 +137,27 @@ with sync_playwright() as pw:
  p.wait_for_function('countdown===0')
  assert p.evaluate("lanes.length===2&&musicPlayer.state()[0]===course+1")
  p.tap('#back');p.tap('#exit')
+ p.locator('#cups button').first.tap()
+ p.tap('#skip');p.tap('#back');p.tap('#assist2')
+ assert p.evaluate('!assisted[0]&&assisted[1]')
+ p.tap('#resume')
+ assert p.evaluate("""()=>{
+  const racers=lanes;
+  for(let i=0;i<2000&&run;i++){
+   const s=racers[1].state();
+   const held=s.y+s.v*.23>s.tea;
+   if(held!==s.held)window.dispatchEvent(new KeyboardEvent(held?'keydown':'keyup',{code:'ArrowUp'}))
+   tick(1/60)
+  }
+  return !run&&wins[1]===1&&racers[1].state().boosts>0&&racers[0].state().boosts===0
+ }""")
+ p.tap('#next')
+ assert p.evaluate('wins[1]===1&&countdown>0')
+ assert p.evaluate("""()=>{
+  pause(true);pause(false);newSeries();
+  scoreRound(-1);scoreRound(0);scoreRound(1);
+  if(wins.join()!=='1,1'||complete())return false;
+  scoreRound(-1);return complete()&&wins.join()==='2,1'
+ }""")
  assert not errors,errors
  b.close()
