@@ -1,5 +1,40 @@
 # Tekoppsligan · Smillas skärgårdscup
 
+Välj **1 spelare** eller **2 spelare** på startskärmen. Två personer delar en surfplatta eller en dator. Välj samma koppmodell för båda och kör på varsin skärmhalva. Varje spelare har egen kamera, eget socker och egna hinderträffar.
+
+| Åtgärd | Vänster | Höger |
+|---|---|---|
+| Stig | W eller mellanslag | ↑ |
+| Sladda | D | ← |
+| Turbo | X | → |
+
+Håll på din halva för att stiga och släpp för att dyka. Håll Sladda i teet tills ringen sluts och släpp för en piruett. Tre sockerbitar ger turbo. P eller Escape pausar båda spelarna. Använd en skärm med stöd för flerfingertryck eller ett tangentbord som klarar samtidiga tangenter.
+
+I Äventyr ger den turkosa vägen medvind och röda ringar varnar för hinder. Tryck inom 180 ms efter start för en fartbonus. Klassisk har direktstart och saknar fartvägar och rörliga hinder.
+
+Solo ger guld inom 21, 19 respektive 17 sekunder. För två spelare räknas banan när båda är i mål. Kortast tid vinner, samma millisekund ger oavgjort. Inom 350 ms sparas ett delat målfoto på enheten. Rekord gäller snabbaste tid per bana, kopp, antal spelare och läge. Tidigare solorekord och samlarföremål följer med. Gamla spår läses inte och nya spelas inte in.
+
+## Var går gränsen mot PlayKit?
+
+PlayKit 1.4.0 sköter grundfunktionerna. Den inbäddade createInput från runtime/input.mjs hanterar fingrar, tangentkoder och samtidiga styrsignaler. Samma fasta tidssteg och liggande vy används för båda spelarna. Ett separat anrop till sample per spelare skulle ha förbrukat knapptryckningar. Därför delas en avläsning per steg mellan båda banvyerna.
+
+Tekoppsligan bestämmer tangentval, layout, kamera, koppval, sladd, turbo, nedräkning, medaljer och resultat. Varje makeLane har egen fysik och egna animationer. Gemensamma resurser som bilder och musik laddas en gång. Vid framtida behov i flera spel kan PlayKit få generell tilldelning av handkontroller. Nuvarande inmatning väljer en handkontroll, och den här versionen har inga handkontrollbindningar.
+
+## Experiment och kontroller
+
+Kör `python tests/layout.py` för en geometrisk uppskattning. Fem skärmstorlekar gånger tre avstånd mellan spelarna. Målet var minst 44 CSS-pixlar för en 100 enheter hög figur och minst 0,75 s framförhållning vid 477 enheter/s. Detta är ett jämförelsemått, inte en garanti vid samtidig turbo och medvind.
+
+| Vy | Minsta figur | Minsta framförhållning | Godkända fall |
+|---|---:|---:|---:|
+| Gemensam med utzoomning | 29,5 px | 1,15 s | 13/15 |
+| Övre och nedre | 26,7 px | 3,64 s | 12/15 |
+| Vänster och höger | 53,4 px | 1,15 s | 15/15 |
+
+Kör `python -m http.server 8123 --directory game` och sedan `python tests/play.py http://localhost:8123` med Playwright. Välj WebKit med ENGINE=webkit. Sviten jämför 72 simulerade lopp över tre banor, tre koppar och två lägen. Samma styrning ska ge identisk tid solo och på båda sidor. Chromium testar dessutom två samtidiga touchkontakter. Verifiera grepp, läsbarhet, bildfrekvens och tangentbordets begränsningar på fysisk utrustning.
+
+<details>
+<summary>Tidigare labbar och historiska spelregler</summary>
+
 [Spela på GitHub Pages](https://simlindahl.github.io/tekoppsligan/)
 
 Håll inne på banan eller mellanslag för att stiga, släpp för att dyka. Välj bana med knappen under titeln. Varje bana har egna tider för lätt, studsig och tung kopp.
@@ -65,3 +100,4 @@ Vid täta dueller går de sista metrarna i slowmotion med oförändrade fysikste
 Karta markerar nästa ovunna bana i valt läge. Alla banor går fortfarande att välja fritt. Porslinsskåpet samlar en medalj och ett matchande set per vunnen bana. Molnsundet ger Himmelsblå, Skedviken Havsglas och Valens afton Stjärnplommon. Tidigare segrar i båda lägena räknas. Färgvalen påverkar inte koppens fysik.
 
 Det senaste målfotot per bana sparas lokalt i webbläsaren tillsammans med valt set. Rensar du webbplatsdata försvinner samlingen.
+</details>
