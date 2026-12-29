@@ -37,3 +37,9 @@ Spelregler och rekordformat är oförändrade. Det fjädrande kameraföljet och 
 Smillas huvud, svans, kropp och kopp har varsin fjädrande rörelse. Halsdukens två ändar följer 13 respektive 11 leder. Landningar sätter fart på droppar som fortsätter i banans koordinater. Det visuella systemet läser spelstegen och påverkar inte loppet.
 
 Tre målade motiv per bana används till två molnskikt, öar och växter. Skikten passerar med 5,4 %, 16,4 %, 39 % och 124 % av banans hastighet. Minskad rörelse håller de nya skikten stilla och stänger av fjädring och stänk. Paus fryser även miljöns animationstid.
+
+## Premium Labs XXVII–XXX
+
+Duell är förvalt. Håll inne för att nå den turkosa luftströmmen vid vägvalen eller följ teet och samla socker till turbon. Röda ringar varnar för rörliga hinder som även rivalerna kan träffa. Kaninen, musen och katten väljer väg och använder sin turbo vid olika tillfällen.
+
+Välj Klassisk på startskärmen för den tidigare körningen. Lägena sparar rekord och spöken separat.

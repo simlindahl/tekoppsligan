@@ -62,11 +62,12 @@ section:not([hidden]){animation:mist .42s ease-out}
 #details{color:#175959;font-weight:bold}
 #back{min-height:38px}
 #rush.busy{filter:saturate(.4)}
+#kind{padding:.32em .85em;margin:0;font: bold 1.28em Georgia;background:#196364}
 </style>
 <main><canvas width=1120 height=630></canvas><button hidden id=back>Ⅱ Paus</button><div hidden id=controls><button id=slide>Sladda</button><button id=rush>Turbo 0/3</button></div>
-<section><img id=crest src="smilla.webp" alt="Smilla"><small>SMILLAS SKÄRGÅRDSCUP　✦　<span id=cup>Cupen 0/3</span></small><h1>Tekoppsligan</h1><b hidden id=medal></b>
+<section><img id=crest src="smilla.webp" alt="Smilla"><small><button id=kind>Duell ⇄</button>　✦　<span id=cup>Cupen 0/3</span></small><h1>Tekoppsligan</h1><b hidden id=medal></b>
 <nav id=chart aria-label="Välj bana"></nav><div><button id=route></button> <b id=rival></b></div>
-<p id=result>Hjälp Smilla slå sin rival på alla tre banorna!</p>
+<p id=result>Turkos väg ger fart. Samla socker i teet. Undvik röda ringar.</p>
 <p style="font-size:.88em">Håll på banan för att stiga, släpp för att dyka.<br>Håll Sladda i teet och släpp för ett trick. Tre sockerbitar ger turbo.</p>
 <div id=cups><button>A · Lätt</button><button>B · Studsig</button><button>C · Tung</button></div>
 <div id=summary><p id=details></p><p id=tip></p>
@@ -241,28 +242,148 @@ tracks.forEach((name,i)=>{
  b.onclick=()=>choose(i);$('chart').appendChild(b)
 });
 function choose(i){
- course=i;result.textContent='Hjälp Smilla slå sin rival på alla tre banorna!';
+ course=i;result.textContent=!duel?'Slå rivalens tid på den klassiska banan.':'Turkos väg ger fart. Samla socker i teet. Undvik röda ringar.';
  panel.classList.remove('finished');$('medal').hidden=true;scores();
 }
-const record=()=>course+'-'+m;
+const record=()=>(duel?'duel':'')+course+'-'+m;
 const finish=7000,tea=a=>330+105*Math.sin(a/(370-course*38))+52*Math.sin(a/155+course)+course*16*Math.sin(a/103),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-const near=()=>Math.abs(y-tea(x))<47;
+let duel=true,bot,player;
+const junctions=[[850,3110,5120],[890,2850,4660],[790,2460,3980]];
+const personalities=['Kanin · tidig spurt','Märta · genvägar','Fröken Katt · slutspurt'];
+function driver(){
+ return {pos:0,finish:Infinity,plan:[],power:0,fuel:0,bump:-10,bonuses:0,events:0}
+}
+function forkAt(a){
+ if(duel)for(const mid of junctions[course])if(Math.abs(a-mid)<410)return mid;
+ return 0
+}
+function high(a){
+ const mid=forkAt(a);
+ return mid?tea(a)-169*Math.cos((a-mid)*Math.PI/820)**2:tea(a)
+}
+function pathY(a){
+ const base=tea(a);
+ if(!duel)return base;
+ const alt=high(a);
+ return Math.abs(y-alt)<Math.abs(y-base)?alt:base
+}
+const near=()=>Math.abs(y-pathY(x))<47;
+const rivalX=()=>duel?bot.pos:Math.min(finish,finish*t/target()+[25,130,80][course]*Math.sin(t/target()*Math.PI*2*(course+2)));
+const rivalY=a=>bot.plan[forkAt(a)]?high(a):tea(a);
+const eventY=(a,time)=>tea(a)-58+86*Math.sin(time*(1.9+course*.3)+a*.01);
+const obstacles=[[1960,4090,6100],[1790,3720,5880],[1580,3200,5690]];
+function cross(r,from,to,height,d){
+ for(const mid of junctions[course]){
+  if(from<mid&&to>=mid&&Math.abs(height-high(mid))<58){
+   r.bonuses++;r.power=Math.max(.96,r.power);
+   if(r===player){say('Medvind på höjd!');audio.play(['rush'])}
+  }
+ }
+ for(const a of obstacles[course]){
+  if(from<a&&to>=a&&Math.abs(height-eventY(a,t))<54){
+   r.events++;r.bump=t;
+   if(r===player){
+    v=[-180,165,-305][course];chain=0;audio.play(['boing']);say(['Kaksmulor!','Vindpust!','Atjooo!'][course])
+   }
+  }
+ }
+ if(from<finish&&to>=finish)r.finish=t-d*(to-finish)/(to-from)
+}
+function raceStep(d,previous){
+ player.power=Math.max(0,player.power-d);
+ cross(player,previous,x,y,d);
+ if(bot.pos>=finish)return;
+ const a=bot.pos;
+ bot.power=Math.max(0,bot.power-d);
+ for(const mid of junctions[course]){
+  if(a>=mid-430&&bot.plan[mid]===undefined){
+   const chasing=x>a,close=Math.abs(x-a)<230;
+   const takingHigh=close&&(held||y<tea(x)-40);
+   bot.plan[mid]=course===1&&!(takingHigh&&bot.fuel===0&&mid>1000)||course===0&&chasing&&!takingHigh||course===2&&(mid>3000||chasing)
+  }
+  if(a>=mid&&bot.plan[mid]===false){bot.fuel++;bot.plan[mid]=0}
+ }
+ if(bot.fuel&&bot.power===0&&(a>5500||course===0||x>a+100&&course!==2)){
+  bot.power=.85;bot.fuel--
+ }
+ const speed=[348,447,454][course]+(bot.power?91:0)-(t-bot.bump<.48?107:0);
+ bot.pos=Math.min(finish,a+d*speed);
+ cross(bot,a,a+d*speed,rivalY(bot.pos),d)
+}
+function sideStream(){
+ for(const mid of junctions[course]){
+  const center=210+mid-x;
+  if(center< -440||center>W+480)continue;
+  c.save();
+  c.lineCap='round';c.lineJoin='round';
+  c.beginPath();
+  for(let u=-410;u<=410;u+=5)c.lineTo(center+u,screenY(high(mid+u)));
+  for(const [color,width] of [['#fff4c9',31],['#177475',25],['#4fbbb1',17],['#a6eee0',5]]){
+   c.lineWidth=width;c.strokeStyle=color;c.stroke()
+  }
+  for(let j=-3;j<=3;j++){
+   const off=j*79;
+   sparkle(center+off,screenY(high(mid+off)),reduced.matches?5:6+2*Math.sin(t*7+j),'#fffdd1')
+  }
+  const b=screenY(high(mid))-34;
+  badge(center-40,b-19,80,36);label('»»',center-23,b+10,34,'#117171');c.restore()
+ }
+}
+function surprises(){
+ for(const a of obstacles[course]){
+  const px=210+a-x;
+  if(px< -60||px>W+80)continue;
+  const py=screenY(eventY(a,t));
+  c.save();c.translate(px,py);
+  c.beginPath();c.arc(0,0,33,0,Math.PI*2);c.fillStyle='#fffae7da';c.fill();
+  c.lineWidth=3;c.strokeStyle='#ad3826';c.setLineDash([6,5]);c.stroke();c.setLineDash([]);
+  if(course===0){
+   dot(0,0,26,'#ae5727');dot(1,-2,23,'#f1ae56');
+   for(let j=0;j<7;j++)dot(15*Math.sin(j*4),15*Math.cos(j*4),4,'#653526')
+  }else if(course===1){
+   c.strokeStyle='#337e93';c.lineWidth=4;
+   for(let j=-1;j<2;j++){c.beginPath();c.moveTo(-20,j*11);c.quadraticCurveTo(29,j*11+6,15,j*11-6);c.stroke()}
+  }else{
+   for(let j=-1;j<2;j++){dot(j*13,8,9,'#409eca');dot(j*14,-9-Math.cos(j*3)*6,6,'#68c4ec')}
+   sparkle(1,-2,10,'white')
+  }
+  c.restore()
+ }
+}
+function wobble(r){
+ if(!duel||reduced.matches)return;
+ const age=t-r.bump;
+ if(age>=.7)return;
+ const jump=Math.sin(age/.7*Math.PI);
+ if(r===bot)c.translate(0,-jump*[38,-26,68][course]);
+ if(course===0){
+  for(let i=0;i<8;i++)dot((i-4)*age*47,-70-190*age+340*age*age+Math.sin(i*15)*15,4*(1-age/.7),'#ab5422')
+ }else if(course===2){
+  for(let i=0;i<10;i++)dot(Math.sin(i*5)*age*96,-20-age*230+age*age*350,4*(1.1-age),'#a6ecff')
+ }
+ const k=1-age/.7;
+ c.rotate(Math.sin(age*20)*k*.64);
+ for(let i=0;i<5;i++)sparkle(Math.cos(age*9+i*1.257)*42,-108+Math.sin(age*9+i*1.257)*9,8*k,'#ffd144')
+}
+
 const target=()=>[21,19,17][course];
-const rivalX=()=>Math.min(finish,finish*t/target()+[25,130,80][course]*Math.sin(t/target()*Math.PI*2*(course+2)));
+
 function say(s){toast=s;ttl=1}
 function scores(){
- const cleared=read('cup',[]);
+ const cleared=read(duel?'duelCup':'cup',[]);
  Array.from($('chart').children).forEach((b,i)=>{
   b.setAttribute('aria-pressed',String(i===course));b.textContent=cleared[i]?'✓':i+1
  });
- best=read('best'+course,[]);
+ best=read((duel?'duelBest':'best')+course,[]);
  $('times').textContent='Rekord   '+Array.from('ABC',(a,i)=>a+' '+(best[i]?best[i].toFixed(2)+' s':'—')).join('　');
  $('route').textContent='‹　'+(course+1)+' / 3　'+tracks[course]+'　›';
- $('rival').textContent=rivals[course]+' · '+target()+' s';
+ $('cup').textContent='Cupen '+cleared.filter(Boolean).length+'/3';
+ $('rival').textContent=duel?personalities[course]:rivals[course]+' · '+target()+' s';
 }
+$('kind').onclick=()=>{duel=!duel;$('kind').textContent=duel?'Duell ⇄':'Klassisk ⇄';choose(course)};
 $('route').onclick=()=>choose((course+1)%3);
 scores();
-$('cup').textContent='Cupen '+read('cup',[]).filter(Boolean).length+'/3';
+$('cup').textContent='Cupen '+read(duel?'duelCup':'cup',[]).filter(Boolean).length+'/3';
 function menu(){panel.hidden=run=held=drift=false;back.hidden=$('controls').hidden=true;flip=charge=boost=0;x=0}
 const cups=Array.from(document.querySelectorAll('#cups button'));
 let paused=false,quiet=read('quiet',false),showGhost=read('shadow',true);
@@ -296,6 +417,10 @@ function trackRace(d,previousX){
  ready=charge>=.55;
  if(gate>3||x<finish*gate/4)return;
  const line=finish*gate/4;
+ if(duel&&!ghost.length){
+  split=x>=bot.pos?'Du leder!':rivals[course]+' leder';
+  until=t+1.4;gate++;return
+ }
  const i=ghost.findIndex(sample=>sample[0]>=line);
  // Ghost samples are 50 ms apart. Interpolate both crossings.
  const start=i>0?ghost[i-1][0]:0;
@@ -308,7 +433,7 @@ function advice(){
  const info=Math.round(100*surf/t)+' % i teet   ·   '+boosts+' turbo   ·   längsta svit '+longest;
  const hint=stock>=3?'Du hade turbo kvar vid mål.':surf/t<.52?'Följ teet längre för extra fart.':!tricks?'Släpp sladden när ringen är full.':course===1?'Prova att låta nästa sked sköta lyftet.':showGhost?'Tävla mot ditt eget spöke!':'Försök slå din bästa tid!';
  $('details').textContent=info;
- $('tip').textContent=hint;
+ $('tip').textContent=duel?player.bonuses+' av 3 fartvägar · '+player.events+' träffar':hint;
  $('next').textContent='Nästa · '+tracks[(course+1)%3]
 }
 function instruments(){
@@ -350,7 +475,7 @@ back.onclick=()=>pause(true);
 $('home').onclick=()=>choose(course);
 
 document.querySelectorAll('#cups button').forEach((b,i)=>b.onclick=()=>{
- surf=boosts=longest=until=0;gate=1;ready=false;resetView();audio.unlock();m=i;x=v=t=sugar=boost=stock=tricks=charge=flip=ttl=spring=chain=land=lap=0;
+ bot=driver();player=driver();surf=boosts=longest=until=0;gate=1;ready=false;resetView();audio.unlock();m=i;x=v=t=sugar=boost=stock=tricks=charge=flip=ttl=spring=chain=land=lap=0;
  y=310;seen.clear();panel.hidden=run=true;back.hidden=$('controls').hidden=held=drift=false;
  ghost=read('ghost'+record(),[]);historyRun=[];points=[];b.blur()
 });
@@ -390,7 +515,7 @@ function update(d){
  t+=d;boost=Math.max(0,boost-d);ttl-=d;land-=d;
  const sliding=drift&&near()&&!flip;
  if(sliding){
-   charge=Math.min(1,charge+d);v+=(tea(x)-y)*d*42-v*d*8;
+   charge=Math.min(1,charge+d);v+=(pathY(x)-y)*d*42-v*d*8;
  }else{
    charge=0;
    v=clamp(v+(held?-1.24:1)*[960,1350,670][m]*d,-460,460)*[.965,.992,.989][m]
@@ -398,7 +523,8 @@ function update(d){
  y+=v*d;
  if(y<90||y>570){v*=-[.24,.86,.46][m];y=clamp(y,90,570);flip=land=chain=0;audio.play(['boing'])}
  const previousX=x;
- x+=d*(267+(near()?108:0)+(boost?210:0)-(sliding?42:0));
+ x+=d*(267+(near()?108:0)+(boost?210:0)-(sliding?42:0)+(duel?((player.power?115:0)-(t-player.bump<.48?107:0)):0));
+ if(duel)raceStep(d,previousX);
  if(flip>0){
    flip=Math.max(0,flip-d);
    if(!flip)land=.85
@@ -410,7 +536,7 @@ function update(d){
  const spoon=1350+spring*1950;
  if(course&&x>=spoon){
    spring++;
-   if(near()&&!flip){launch=t;flip=.64;v=-325;boost=Math.max(boost,.6);say('Skedkatapult!');audio.play(['spin'])}
+   if(Math.abs(tea(x)-y)<47&&!flip){launch=t;flip=.64;v=-325;boost=Math.max(boost,.6);say('Skedkatapult!');audio.play(['spin'])}
  }
  for(let a=450;a<finish;a+=480)if(!seen.has(a)&&Math.hypot(a-x,tea(a)-y)<52){
   picked=t;seen.add(a);sugar++;stock=Math.min(6,stock+1);audio.play(['pop']);
@@ -423,15 +549,16 @@ function update(d){
  $('slide').style.setProperty('--fill',Math.min(100,100*charge/.55)+'%');
  $('rush').textContent=stock>=3&&boost>.6?'Vänta…':stock>=3?'Turbo ×'+Math.floor(stock/3):'Turbo '+stock+'/3';$('rush').classList.toggle('ready',stock>=3&&boost<=.6);
  if(x>=finish){
+  const won=duel?player.finish<bot.finish:t<target();
   const fresh=!best[m]||t<best[m];
-  if(fresh){best[m]=t;save('best'+course,best);save('ghost'+record(),historyRun)}
-  rounds=read('cup',[]);rounds[course]=rounds[course]||t<target();save('cup',rounds);
-  result.textContent=(t<target()?'Seger! ':'Förlust · ')+tracks[course]+' '+ 'ABC'[m]+' · '+t.toFixed(2)+' s · '+tricks+' trick'+(fresh?' · Rekord!':'');
+  if(fresh){best[m]=t;save((duel?'duelBest':'best')+course,best);save('ghost'+record(),historyRun)}
+  rounds=read(duel?'duelCup':'cup',[]);rounds[course]=rounds[course]||won;save(duel?'duelCup':'cup',rounds);
+  result.textContent=(won?'Seger! ':'Förlust · ')+tracks[course]+' '+ 'ABC'[m]+' · '+t.toFixed(2)+' s · '+tricks+' trick'+(fresh?' · Rekord!':'');
   $('cup').textContent=rounds.filter(Boolean).length===3?'Ligamästare!':'Cupen '+rounds.filter(Boolean).length+'/3';
   advice();menu();scores();
-  panel.classList.add('finished');panel.classList.toggle('winner',t<target());$('medal').hidden=false;
-  $('medal').textContent=t<target()?'✦ Vunnen bana ✦':'Nytt försök?';
-  if(t<target())party=performance.now()
+  panel.classList.add('finished');panel.classList.toggle('winner',won);$('medal').hidden=false;
+  $('medal').textContent=won?'✦ Vunnen bana ✦':'Nytt försök?';
+  if(won)party=performance.now()
  }
 }
 const pictures={};
@@ -464,13 +591,13 @@ function animate(dt){
   p.sink.speed+=230*force;p.head.speed+=4*force;p.tail.speed+=6*force;
   for(let i=0;i<18&&p.drops.length<54;i++){
    const speed=force*(90+((i*73)%160));
-   p.drops.push({a:x,b:screenY(tea(x)),dx:(i%2?1:-1)*speed,dy:-speed*(.7+i%4*.18),life:.55,r:2+i%4})
+   p.drops.push({a:x,b:screenY(pathY(x)),dx:(i%2?1:-1)*speed,dy:-speed*(.7+i%4*.18),life:.55,r:2+i%4})
   }
  }
  p.wet=inTea;p.spin=!!flip;
  for(let i=p.drops.length-1;i>=0;i--){
   const q=p.drops[i];q.life-=dt;q.dy+=720*dt;q.a+=q.dx*dt;q.b+=q.dy*dt;
-  if(q.life<=0||q.b>screenY(tea(q.a))+14)p.drops.splice(i,1)
+  if(q.life<=0||q.b>screenY(pathY(q.a))+14)p.drops.splice(i,1)
  }
  const slope=Math.atan((tea(x+25)-tea(x-25))/50);
  springTo(p.pitch,charge?-.31:inTea?slope*.42:v*.00065,16,.72,dt);
@@ -633,7 +760,7 @@ function wake(){
    c.beginPath();c.strokeStyle='rgba(255,244,204,'+(.78-i*.13)+')';c.lineWidth=4-i*.5;
    for(let j=0;j<=10;j++){
     const a=186-j*11-i*6;
-    c.lineTo(a,screenY(tea(x+a-210))+i*4+Math.sin(j*.7+t*12)*3)
+    c.lineTo(a,screenY(pathY(x+a-210))+i*4+Math.sin(j*.7+t*12)*3)
    }c.stroke()
   }
  }
@@ -697,6 +824,7 @@ function cup(a,b,rabbit){
  const img=rabbit?[pictures.rabbit,pictures.mouse,pictures.cat][course]:pictures.smilla;
  const h=rabbit?96:125,w=h*img.width/img.height;
  c.save();c.translate(a,screenY(b));
+ wobble(rabbit?bot:player);
  if(!rabbit&&!reduced.matches){
   const u=flip?1-flip/.64:0;
   const spin=2*Math.PI*(u-Math.sin(u*2*Math.PI)*.085);
@@ -752,7 +880,8 @@ function render(){
   const shake=4*Math.sin((t-impact)*47)*Math.exp(-12*(t-impact));
   c.translate(210-(1-zoom)*300,315+pan+shake);c.scale(zoom,zoom);c.translate(-210,-315)
  }
- ribbon();wake();guides();
+ ribbon();if(duel)sideStream();wake();guides();
+ if(duel)surprises();
  for(let a=450;a<finish;a+=480)if(!seen.has(a)){
   const px=a-x+210,py=screenY(tea(a))-33;
   if(px< -36||px>W+36)continue;
@@ -760,11 +889,11 @@ function render(){
   sparkle(px+17,py-12,5+3*Math.sin(t*7+a),'white');
  }
  if(run)for(let i=0;i<20;i++)for(let j=0;j<2;j++){c.fillStyle=(i+j)%2?'white':'#432943';c.fillRect(finish-x+210+j*28,70+i*28,28,28)}
- if(run){racing();let a=210+rivalX()-x;if(a>-60&&a<W+60)cup(a,tea(x+a-210)-57,true)}
+ if(run){racing();let a=210+rivalX()-x;if(a>-60&&a<W+60)cup(a,duel?rivalY(rivalX())-22-87*Math.max(0,1-Math.abs(rivalX()-x)/125):tea(x+a-210)-57,true)}
  if(run&&charge){
   c.beginPath();c.arc(210,screenY(y),68,-Math.PI/2,-Math.PI/2+Math.min(1,charge/.55)*Math.PI*2);c.strokeStyle=charge>=.55?'#af2852':'#15757b';c.lineWidth=7;c.stroke()
  }
- if(boost||flip||charge)for(let i=0;i<points.length;i++){
+ if(boost||flip||charge||player.power)for(let i=0;i<points.length;i++){
    const [a,b]=points[i],px=139+a-x,py=screenY(b)+Math.sin(i*12)*13;
    sparkle(px,py,9-i*.3,charge?'#c2fffc':i%2?'#ffcd42':'white')
  }
@@ -774,7 +903,7 @@ function render(){
  }
  spray();cup(210,y,false);
  if(!reduced.matches && near() && charge>0){
-   const b=screenY(tea(x));
+   const b=screenY(pathY(x));
    c.beginPath();c.moveTo(222,b+12);c.quadraticCurveTo(249,b-15-charge*46,270,b+12);
    c.fillStyle='#ffae24af';c.fill();c.strokeStyle='#fff5cd';c.lineWidth=4;c.stroke()
  }

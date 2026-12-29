@@ -16,6 +16,16 @@ with sync_playwright() as pw:
   p.locator('#chart button').nth(i).tap()
   assert p.evaluate('course')==i
  shot('menu')
+ p.tap('#kind')
+ assert p.evaluate('!duel')
+ p.tap('#kind')
+ assert p.evaluate('duel')
+ for i in range(3):
+  p.locator('#chart button').nth(i).tap()
+  p.locator('#cups button').first.tap()
+  assert p.evaluate('()=>{for(let k=0;k<2000&&run;k++){\n   held=y+v*.23>high(x+70);update(1/60)\n  }return player.bonuses>0 && Number.isFinite(player.finish) && Object.keys(bot.plan).length===3}')
+  p.tap('#home')
+ p.locator('#chart button').first.tap()
  p.locator('#cups button').first.tap()
  p.tap('#back')
  before=p.evaluate('[x,y,t,stock,puppet.elapsed,puppet.tail.angle]')
@@ -75,7 +85,7 @@ with sync_playwright() as pw:
     p.tap('#home')
     if timed:assert data['spins'] and data['tricks'] and data['used']
  p.reload()
- assert p.evaluate("read('cup',[]).filter(Boolean).length===3")
+ assert p.evaluate("read('duelCup',[]).filter(Boolean).length===3")
  p.tap('#route')
  p.locator('#cups button').first.tap()
  assert p.evaluate('ghost.length>0')
