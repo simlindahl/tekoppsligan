@@ -189,3 +189,23 @@ Karta markerar nästa ovunna bana i valt läge. Alla banor går fortfarande att 
 
 Det senaste målfotot per bana sparas lokalt i webbläsaren tillsammans med valt set. Rensar du webbplatsdata försvinner samlingen.
 </details>
+
+## Premium Labs LXXV–LXXXIV · Levande gouache
+
+Två transparenta bildark med 16 motiv vardera används i både HTML och canvas. Knapparna behåller sin träffyta när motivet trycks ihop, lyfter i en båge och studsar tillbaka. Spellägena visar en kort bildsekvens. Dekorativa övergångar tar aldrig emot pekhändelser. Reducerad rörelse stänger av de nya gesterna och övergångarna.
+
+Förarna får separata rörelser för överkropp och tassar samt korta individuella skämt. Koppen darrar vid nedslag, vätskan lutar och en reflex vandrar över glasyren. Ljus kant, spegling och ringar visar kontakten med teet. Vind, mås, porslin och figurläten går via spelets effektmixer. Bakgrund, moln, fjärröar, näröar, växter, spelplan och förgrund rör sig i olika takt. Två dekorlager och en del reflexer tonas ned genom att utelämnas efter återkommande långsamma bildrutor. Efter 120 snabba intervall återkommer de.
+
+### Mätning
+
+Kör tests/gouache.py med lokal speladress som argument. 1024 × 768, 108 prov per variant, fast styrning, tre banor, Chromium. Delad vy ritar båda spelarnas canvas. Median och 90:e percentil i ms inklusive synkron pixelavläsning. JS-heap är ett stickprov i MB och omfattar inte grafikminne.
+
+| Version | Ensam | Delad | Heap ensam / delad |
+|---|---|---|---|
+| b08d4ec | 18,8 / 35,5 | 24,0 / 42,8 | 5,4 / 5,2 |
+| Lätt (1, 3) | 20,2 / 30,5 | 21,7 / 39,2 | 6,7 / 7,5 |
+| Full (2, 4) | 19,8 / 37,8 | 21,6 / 40,0 | 7,0 / 6,7 |
+
+Samma sluttider i samtliga varianter. Spridningen motiverar ingen slutsats om högre bildfrekvens. Behåll full dekor vid start och minska den vid behov. Verifiera bildfrekvens och temperatur på fysisk platta separat. tests/minute.py provar dessutom 90 körningar med sladd och turbo.
+
+En generell mätare för bildintervall och återanvändbar knapprespons kan flyttas till PlayKit när fler spel behöver dem. Motiv, lätessignaler, vätskans rörelse och figurernas tajmning hör till Tekoppsligan.

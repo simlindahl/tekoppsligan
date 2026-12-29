@@ -14,7 +14,7 @@ const Adventure=(()=>{
  const weather=['Morgondimma','Sommarregn','Solstrålar','Eldflugor','Stjärnte'];
  const shelves=['Vänner','Väder','Bakverk','Tillsammans','Målfoton'];
  const cards=[['Mus','Fisk','Val'],weather,['Småbröd','Glasyr','Körsbär'],['Vågen','Turbo','Äggvakt','Guld'],['Molnsundet','Skedviken','Valens afton']];
- const icons=[['🐭','🐟','🐳'],['🌫','🌧','☀','✨','🌙'],['🍪','🧁','🍒'],['🌊','⚡','🥚','🏆'],['📷','📷','📷']];
+ const icons=[[0,21,0],[16,17,18,19,20],[13,22,23],[8,9,5,28],[2,2,2]];
  const api={weight:.58,grace:.32,weather:0,page:0,round:0,stages,toys};
  const mode=()=>pair?styleId:-1;
  function height(a,base){
@@ -39,8 +39,8 @@ const Adventure=(()=>{
    const b=document.createElement('button');b.disabled=!have;
    b.setAttribute('aria-label',have?name:'Ej hittad');
    const animal=page===0&&['mouse',null,'whale'][i];
-   const pic=document.createElement(photo||animal?'img':'span');
-   if(photo||animal)pic.src=photo||pictures[animal].src;else pic.textContent=icons[page][i];
+   const pic=photo||animal?document.createElement('img'):Gouache.icon(icons[page][i]);
+   if(photo||animal)pic.src=photo||pictures[animal].src;
    const caption=document.createElement('b');caption.textContent=have?name:'?';
    b.append(pic,caption);
    b.onclick=()=>{
@@ -68,7 +68,7 @@ const Adventure=(()=>{
  function status(){
   if(mode()<3)return;
   const value=mode()===3?'🍓 '+match.berries.join('　·　') : mode()===4?'🎈 '+match.balloons.join('　·　'):'🥚 '+('♥'.repeat(match.shell)||'×');
-  if($('contest').textContent!==value)$('contest').textContent=value
+  if($('contest').dataset.value!==value){$('contest').dataset.value=value;$('contest').replaceChildren(Gouache.icon(mode()),value.slice(3))}
  }
  function play(d,actions,a,b){
   const q=match;
@@ -136,7 +136,7 @@ function playground(c,W,x,t,course,line,streak,hitAt,lastToy,hideout,still){
   }
   oval(c,a+99,b-24,29,29,'#fff6da','#c18729');
   c.textAlign='center';c.font='36px system-ui';c.fillStyle='#ad3341';
-  c.fillText(match.secret?'♥':['🧁','🍪','🐭'][course],a+99,b-11);c.restore()
+  Gouache.stamp(c,match.secret?1:[22,13,23][course],a+99,b-22,49);c.restore()
  }
  for(let i=0;i<spots.length;i++){
   const a=spots[i]-x;
@@ -147,26 +147,21 @@ function playground(c,W,x,t,course,line,streak,hitAt,lastToy,hideout,still){
   const pulse=age<1?Math.sin(age*21)*Math.exp(-age*4):0;
   c.scale(1+pulse*.29,1-pulse*.49);
   if(k===0){
-   c.fillStyle='#ff9dba';c.beginPath();c.roundRect(-41,-22,82,52,15);c.fill();
-   oval(c,0,-13,40,13,'#fff0ed','#ffbdcd');
-   for(const dx of [-11,11])oval(c,dx,7,3,5,'#893a4a')
+   Gouache.stamp(c,12,0,0,95)
   }else if(k===1){
    for(let j=-2;j<3;j++){
     c.save();c.translate(j*33,age<1?Math.min(115,210*age*age)*(1-Math.abs(j)*.25):0);
     if(age<1){c.globalAlpha=1-age;c.rotate(j*age)}
-    c.fillStyle='#e99a41';c.strokeStyle='#8c471b';c.lineWidth=3;
-    c.beginPath();c.roundRect(-16,-9,32,28,5);c.fill();c.stroke();
-    for(let n=-1;n<=1;n++)oval(c,8*n,4,2,2,'#733822');c.restore()
+    Gouache.stamp(c,13,0,0,42);c.restore()
    }
   }else if(k===2){
-   oval(c,0,10,48,22,'#bb2554','#ffdadb');oval(c,0,-3,40,25,'#fe5273cb');
-   oval(c,-12,-16,15,5,'#fff3c9');oval(c,7,-28,8,8,'#ce123c')
+   Gouache.stamp(c,14,0,0,96)
   }else if(k===3){
    c.fillStyle='#ad4a21';c.beginPath();c.roundRect(-94,-12,188,28,14);c.fill();
    c.fillStyle='#ffc574';c.fillRect(-82,-8,166,5);
    oval(c,82,2,11,14,'#713525','#ffbf6a');oval(c,82,2,5,7,'#371d11')
   }else{
-   for(let j=0;j<6;j++)oval(c,Math.sin(j+now*4)*6,19-10*j,44-6*j,10,j%2?'#fff9e1':'#ffe6b4','#d29a53')
+   Gouache.stamp(c,15,Math.sin(now*4)*6,0,96)
   }
   c.restore()
  }
@@ -175,7 +170,7 @@ function playground(c,W,x,t,course,line,streak,hitAt,lastToy,hideout,still){
   if(dx<0)continue;
   const py=line(dx)-[0,67,-40][n%3];
   oval(c,210+dx,py,28,28,'#fff7dd','#ce5234');
-  c.font='36px system-ui';c.textAlign='center';c.fillText('🍓',210+dx,py+13)
+  c.font='36px system-ui';c.textAlign='center';Gouache.stamp(c,3,210+dx,py,49)
  }
  c.restore()
 }

@@ -217,8 +217,7 @@ const Picnic=(()=>{
    oval(c,px,243,76,15,'#fffdf9','#b68c44');
    for(let j=0;j<3-treats[i];j++){
     const a=px+(j-1)*35,y=235-9*(j%2);
-    oval(c,a,y,22,12,'#ac5d33');oval(c,a,y-7,22,12,['#ffa4b5','#ffe181','#98e4c9'][j]);
-    oval(c,a-3,y-17,6,6,'#b82144')
+    Gouache.stamp(c,[13,22,23][j],a,y-9,46)
    }
    if(treats[i]===3)glint(c,px,225,19);
    c.fillStyle=i?'#15555b':'#973144';c.fillRect(pair?i*420:0,274,pair?420:840,46);
@@ -231,7 +230,7 @@ const Picnic=(()=>{
   }
   const x=pair?420:465;
   oval(c,x,222,52,36,'#17615a','#ffce67');
-  c.textAlign='center';c.fillStyle='#fff4c4';c.font='bold 40px Georgia';c.fillText('♥',x,237);
+  c.textAlign='center';c.fillStyle='#fff4c4';c.font='bold 40px Georgia';Gouache.stamp(c,1,x,223,56);
   if(toast>.35||t-cheers[0]<.3)glint(c,x,99,30)
  }
  return {reset,tap,paint}
