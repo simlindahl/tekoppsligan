@@ -20,5 +20,13 @@ with sync_playwright() as pw:
   print(p.evaluate('''()=>{for(let k=0;k<2000&&run;k++){held=y+v*.23>tea(x+70);update(1/60)}return result.textContent}'''))
   assert p.evaluate('!run && best[m]>0 && sugar>0')
  shot('end')
+ p=b.new_page(has_touch=True)
+ p.add_init_script("Element.prototype.requestFullscreen=()=>Promise.reject(Error())")
+ p.goto(sys.argv[1])
+ for w,h in [(390,844),(1024,768),(2560,1080),(360,360),(844,390)]:
+  p.set_viewport_size(dict(width=w,height=h))
+  p.wait_for_function("()=>{const r=document.querySelector('canvas').getBoundingClientRect();return Math.abs(r.width-innerWidth)<1 && Math.abs(r.height-innerHeight)<1 && r.x<1 && r.y<1}")
+  p.locator("section button").first.tap()
+  p.tap("#back")
  assert not errors,errors
  b.close()
