@@ -352,6 +352,7 @@ main button:not(.portrait,.island),#controls button,#tools button,#break button,
 <div id=break hidden><div><h2>En liten tepaus</h2><p id=assist><button id=assist1></button><button id=assist2></button></p><div id=extras hidden><button id=hand0 aria-label="Flytta vänster knappar">↕ 1</button><button id=wind>≈ Medvind</button><button id=cam>◫ Kamera</button><button id=hand1 aria-label="Flytta höger knappar">2 ↕</button></div><div id=autoHint>Tryck ⚡ för turbo · håll för bus · ↝ skyddar</div>
 <button id=resume aria-label="Fortsätt">▶</button><button id=restart aria-label="Kör om">↻</button><button id=exit aria-label="Banor"></button>
 <p><button id=sound></button><button id=pauseMusic></button></p></div></div></main>
+<script src="upptag.js"></script>
 <script src="gouache.js"></script>
 <script src="adventure.js"></script>
 <script src="story.js"></script>
@@ -1014,7 +1015,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)
 back.onclick=()=>pause(true);
 $('home').onclick=()=>showBook(true);
 const pictures={};
-const artwork=Promise.all(['gouache','fika','morning','coast','dusk','mouse','drivers','collection','tea','spoon','sugar','balloon','whale','gull','rower',...['isle','cloud','bloom'].flatMap(n=>[0,1,2].map(i=>n+i))].map(async name=>{
+const artwork=Promise.all(['upptag','gouache','fika','morning','coast','dusk','mouse','drivers','collection','tea','spoon','sugar','balloon','whale','gull','rower',...['isle','cloud','bloom'].flatMap(n=>[0,1,2].map(i=>n+i))].map(async name=>{
  const img=new Image();img.src=name+'.webp';await img.decode();pictures[name]=img;
 }));
 const root=document.querySelector('main');
@@ -1079,7 +1080,7 @@ function together(d,actions){
   q.slip[i]=playful()&&active&&behind>42&&behind<250&&Math.abs(a.y-b.y)<85&&a.riding&&b.riding?25:0
  }
  if(!active)return;
- Adventure.play(d,actions,a,b);
+ Adventure.play(d,actions,a,b);Playtime.duet(a,b,d);
  if(a.riding&&b.riding&&Math.floor(a.t*2)!==Math.floor((a.t-d)*2))musicPlayer.note('duet');
  if(!playful()||styleId>=3)return;
  if(!partners()&&a.t>1&&q.lock<=0&&dist<55&&Math.abs(a.y-b.y)<58&&
@@ -1174,7 +1175,7 @@ function begin(i,quick){
  audio.dry();
  $('book').hidden=true;
  Story.secret=Story.round++%5;
- resetMatch(pair&&!quick);Adventure.begin();options();scores();
+ resetMatch(pair&&!quick);Playtime.reset();Adventure.begin();options();scores();
  $('autoHint').textContent=styleId>=3&&pair?['🍓 Flest bär vinner','Håll ⚡ för att sikta · ↝ skyddar','🥚 Följ varandra mjukt'][styleId-3]:partners()?'♥ Surfa och hoppa ihop · samla varsin kakhalva':styleId===2?'Auto sköter sladd och turbo':'Tryck ⚡ för turbo · håll för bus · ↝ skyddar';
  m=i;run=true;paused=false;party=0;usedAssist=playful()&&(windHelp||partners());
  panel.hidden=true;panel.classList.remove('finished');$('medal').hidden=true;
@@ -1215,14 +1216,18 @@ function render(){
  if(!run||!pair||countdown||!match.linked||lanes.some(l=>l.done)||performance.now()<fadeEnd||!$('wide').classList.contains('live')){
   for(const lane of lanes)lane.render()
  }
- sharedView();
+ sharedView();Playtime.capture();
  if(run&&partners()){
   $('bond').style.setProperty('--p',match.meter*100+'%');
   $('bond').textContent=(match.pieces[0]?'◖':'○')+' ♥ '+match.bursts+' ⚡ '+(match.pieces[1]?'◗':'○')
  }
  if(!run&&panel.classList.contains('finished'))podium()
 }
-$('cake').onclick=()=>Picnic.tap(0);
+$('cake').onclick=e=>{
+ const r=stage.getBoundingClientRect();
+ const pt=e.pointerType&&e.clientY<r.top+r.height*.54;
+ Picnic.tap(0,pt)
+};
 $('friendSeat').onclick=()=>Picnic.tap(1);
 $('toast').onclick=()=>Picnic.tap(2);
 function podium(){Picnic.paint()}
@@ -1258,6 +1263,7 @@ function finishRace(){
   });
   audio.play(['shutter']);souvenir()
  }
+ Playtime.develop();
  audio.play([won?'win':'finish']);
  menu();scores();
  panel.classList.add('finished');panel.classList.toggle('winner',won);
@@ -1291,6 +1297,10 @@ function makeLane(id,outfit){
  const player={finish:Infinity,power:0,bump:-10,bonuses:0,events:0};
  let pending=null,curse=-1,untilCurse=0,holdRush=0,gift=course,sent=false,splashes=0,airtime=0;
  function bump(dir){v=clamp(v+dir*178,-450,450);puppet.head.speed+=dir*4;player.bump=t}
+ const treatsCaught=new Set();
+ let caught=false,spouted=false,kickAt=-6;
+ function springUp(){v=Math.min(v,-184);puppet.head.speed-=3;launch=t}
+ function rescue(){v=clamp((tea(x+70)-y)*3,-290,290);share(.42)}
  function share(duration){boost=Math.max(boost,duration);say('♥  ✦  ♥')}
  function receive(kind){pending={kind,at:t+.95}}
  function defend(){
@@ -1632,14 +1642,15 @@ function turbo(){
  if(!run||paused)return;
  if(stock<3){say('Samla tre sockerbitar');return}
  if(boost>.6){say('Turbo redan igång');return}
- boosts++;stock-=3;boost=1.6;say('Sockerturbo!');cue(['rush']);
+ kickAt=t;puppet.head.speed+=4;cue(['loaded','lift']);
+  boosts++;stock-=3;boost=1.6;say('Sockerturbo!');cue(['rush']);
 }
 function update(d){
  if(!run||paused||countdown)return;
  t+=d;boost=Math.max(0,boost-d);ttl-=d;land-=d;
  const sliding=drift&&near()&&!flip;
  if((id===1||lanes[0].done)&&lap%4===0){
-  const speed=Math.min(1,Math.abs(v)/520);
+  const speed=Math.min(1,Math.abs(v)/520+Math.max(0,1-(t-kickAt))*1.2);
   audio.breeze(.025+speed*.075+(sliding?.12:boost?.085:0),[460,680,320][course]+speed*700+(sliding?1200:0))
  }
  if(sliding){
@@ -1649,6 +1660,10 @@ function update(d){
    v=clamp(v+(held?-1.24:1)*[960,1350,670][m]*d,-460,460)*[.965,.992,.989][m]
  }
  if(pair&&t<untilCurse&&curse===1)v=clamp(v*1.035,-480,480);
+ if(pair&&assisted[id-1]&&!held&&!flip&&!sliding){
+   const target=pathY(x+60);
+   if(y>target+24)v+=((target-y)*4-v)*d*6
+ }
  y+=v*d;
  if(y<90||y>570){v*=-[.24,.86,.46][m];y=clamp(y,90,570);flip=land=chain=0;cue([['crunch','gust','splash'][course]])}
  const previousX=x;
@@ -1659,7 +1674,7 @@ function update(d){
    flip=Math.max(0,flip-d);
    if(!flip)land=.85
  }
- if(land>0&&near()){
+ if(land>0&&(near()||pair&&assisted[id-1]&&Math.abs(y-pathY(x))<78)){
   musicPlayer.note('land');impact=t;land=0;tricks++;chain++;boost=Math.max(boost,.8);stock=Math.min(6,stock+1);
   say('Mjuk landning ×'+chain);cue(['pop'])
  }else if(land<=0&&land>-d)chain=0;
@@ -1681,6 +1696,23 @@ function update(d){
  if(previousX<Story.marks[course]&&x>=Story.marks[course])musicPlayer.note(['pour','spoon','stars'][course]);
  if(flip>.618&&flip<.64)musicPlayer.note('flute');
  if(!near())airtime+=d;
+ if(partners()&&t>5.4&&t<7.3){
+   for(let j=0;j<9;j++){
+    const at=Playtime.cube(t,j);
+    if(at&&!treatsCaught.has(j)&&Math.hypot(at[0]-210,at[1]-screenY(y))<52){
+     treatsCaught.add(j);stock=Math.min(6,stock+1);sugar++;cue(['pearl'])
+    }
+   }
+ }
+ const stream=Playtime.river(t,0);
+ if(partners()&&stream>74&&Math.abs(y-tea(x)+stream)<29){
+   v+=(tea(x)-stream-y)*d*12;
+   if(!caught){caught=true;stock=Math.min(6,stock+1);cue(['full']);say('✦ +1')}
+ }
+ if(partners()&&course===2&&Playtime.event(t)?.[0]===6&&Playtime.event(t)[1]>.34&&Playtime.event(t)[1]<.59&&near()&&!spouted){
+   v=-366;spouted=true;cue(['splash'])
+ }
+ if(id===1)Playtime.step(t,impact===t,kickAt===t,near());
  explore(d,previousX);trackRace(d,previousX);surfFeedback(d);pose(d);
  lap++;
  points.unshift([x,y,boost>0,sliding]);points.length=Math.min(24,points.length);
@@ -1808,7 +1840,8 @@ function pose(dt){
  const ahead=tea(x+205)-tea(x);
  const settle=Math.max(0,1-(t-impact)/.28);
  const scale=Story.detail;
- zoom+=((x>finish-400?1.06:1-.045*!!boost)-.058*jump*scale-.055*emphasis+.028*settle-zoom)*smooth;
+ const drama=Playtime.pace()*(.052*Math.max(0,1-Math.abs(t-kickAt-.14)*4)-.065*Playtime.whirl(t)-.035*Math.max(0,1-Math.abs(v)/120)*Number(!!flip));
+ zoom+=((x>finish-400?1.06:1-.045*!!boost)+drama-.058*jump*scale-.055*emphasis+.028*settle-zoom)*smooth;
  tilt+=((boost?.009:0)*Math.sign(ahead)*scale-tilt)*smooth;
  pan+=((340-y)*.062-clamp(ahead*.086,-15,15)*scale-pan)*smooth;
 }
@@ -1846,7 +1879,7 @@ function scenery(){
  const tick=reduced.matches?0:clock;
  const float=Math.sin(tick*1.5);
  if(course===0){
-  art('balloon',W*.36-x*.034,158-offset*.42+float*10,185,float*.045);
+  if(t<3||t>7.3)art('balloon',W*.36-x*.034,158-offset*.42+float*10,185,float*.045);
   art('balloon',W*.96-x*.017,131-offset*.32-float*6,84,-float*.05)
  }else if(course===1){
   const ax=l+w*.49,ay=top+h*.21;
@@ -2042,6 +2075,8 @@ function cup(a,b){
  c.save();c.translate(a,screenY(b));
  wobble(player);
  if(!reduced.matches){
+  Playtime.kick(c,t-kickAt);
+  c.rotate((id===1?1:-1)*Playtime.whirl(t)*.5);
   const toyAge=t-hitAt;
   if(toyAge<.45&&lastToy===4)c.rotate(Math.PI*2*toyAge/.45);
   if(toyAge<.38&&lastToy===2)c.scale(1+Math.sin(toyAge*16)*.14,1-Math.sin(toyAge*16)*.18);
@@ -2109,6 +2144,7 @@ function render(other){
    sparkle(px,py,9-i*.3,charge?'#c2fffc':i%2?'#ffcd42':'white')
  }
  playground(c,W,x,t,course,dx=>screenY(tea(x+dx)),streak,hitAt,lastToy,hideout,reduced.matches);
+ Playtime.draw(c,W,x,t,dx=>screenY(tea(x+dx)),screenY(y),impact,flip,sparkle,treatsCaught);
  spray();foam();
  const lift=other?Math.max(0,1-Math.abs(match.gap)/110)*Math.max(0,65-Math.abs(other.state().y-y)*.36):0;
  const side=other?(Math.abs(y-other.state().y)<1?(id===1?-1:1):Math.sign(y-other.state().y)):0;
@@ -2176,7 +2212,7 @@ function render(other){
   c.restore()
  }
 }
-return {render,resize,step,cancel,say,canvas,skin:outfit,panorama,guest,bump,share,receive,diploma,get remaining(){return finish-x},
+return {render,resize,step,cancel,say,canvas,skin:outfit,panorama,guest,bump,springUp,rescue,share,receive,diploma,get remaining(){return finish-x},
  get done(){return player.finish<Infinity},get time(){return player.finish},
  stats:()=>tricks+' trick · '+sugar+' socker · '+boosts+' turbo',
  state:()=>({level,streak,peak,hideout,pending,curse,untilCurse,riding,rideTime,x,y,t,held,drift,stock,charge,boost,tricks,boosts,sugar,flip,gate,bonuses:player.bonuses,near:near(),tea:tea(x+70),high:high(x+70),v,land,elapsed:puppet.elapsed})
