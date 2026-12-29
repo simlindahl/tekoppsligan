@@ -1,7 +1,47 @@
 <!doctype html><html lang=sv><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Tekoppsligan · Molnsundet</title>
-<style>button{font-family:Georgia,serif!important}*{box-sizing:border-box}body{margin:0;background:#183849;display:grid;place-items:center;height:100dvh;color:#522c40;font-family:Georgia,serif}main{position:relative;width:min(100vw,177.77dvh);font-size:min(2vw,3.55dvh);touch-action:none;user-select:none}canvas{width:100%;display:block}section{position:absolute;inset:7% 9% auto;text-align:center;background:#fffae7f5;border:.28em double #b4733d;border-radius:2em;padding:1em;box-shadow:0 .4em #75415a33}h1{font-size:3em;letter-spacing:-.05em;margin:.05em;color:#a63447}small{font:bold .68em sans-serif;letter-spacing:.23em}button{font:bold 1em Georgia;background:#196364;color:white;padding:.7em 1em;border:0;border-radius:2em;cursor:pointer;margin:.2em;box-shadow:0 .2em #153747}button:hover,button:focus{background:#ae394b}p{margin:.65em}#back{position:absolute;top:1%;right:1%;font-size:.75em}</style>
+<style>button{font-family:Georgia,serif!important}*{box-sizing:border-box}body{margin:0;background:#183849;display:grid;place-items:center;height:100dvh;color:#522c40;font-family:Georgia,serif}main{position:relative;width:min(100vw,177.77dvh);font-size:min(2vw,3.55dvh);touch-action:none;user-select:none}canvas{width:100%;display:block}section{position:absolute;inset:7% 9% auto;text-align:center;background:#fffae7f5;border:.28em double #b4733d;border-radius:2em;padding:1em;box-shadow:0 .4em #75415a33}h1{font-size:3em;letter-spacing:-.05em;margin:.05em;color:#a63447}small{font:bold .68em sans-serif;letter-spacing:.23em}button{font:bold 1em Georgia;background:#196364;color:white;padding:.7em 1em;border:0;border-radius:2em;cursor:pointer;margin:.2em;box-shadow:0 .2em #153747}button:hover,button:focus{background:#ae394b}p{margin:.65em}#back{position:absolute;top:1%;right:1%;font-size:.75em}body{overflow:hidden}canvas{height:100%}section{top:50%;left:50%;right:auto;width:min(88%,146vmin);transform:translate(-50%,-50%)}main{font-size:min(2vmax,3.55vmin)}#back{right:4%}</style>
 <main><canvas width=1120 height=630></canvas><button hidden id=back>Avbryt</button><section><small>PREMIUM LABS I　✦　MOLNSUNDET</small><h1>Tekoppsligan</h1><b id=result>Hinner du före kaninen?</b><p>Håll inne för att stiga, släpp för att dyka.<br>Surfa på teet och fånga sockerbitar för extra fart.</p><button>A · Lätt</button><button>B · Studsig</button><button>C · Tung</button><p style="font-size:.77em">Tryck på banan eller håll mellanslag　·　Välj kopp för att starta</p></section></main>
 <script>
+// Expand the world around the design rectangle, preserving its aspect ratio.
+function landscapeSize(w,h,designWidth,designHeight) {
+  const width=Math.max(w,h), height=Math.min(w,h);
+  const scale=Math.min(width/designWidth,height/designHeight);
+  return {width,height,rotated:h>w,scale,
+    worldWidth:Math.ceil(width/scale),worldHeight:Math.ceil(height/scale)};
+}
+
+function mountLandscape(root,resize) {
+  const old=root.style.cssText;
+  const controller=new AbortController();
+  const options={signal:controller.signal};
+  function layout(){
+    const w=innerWidth,h=innerHeight;
+    if(!w||!h)return;
+    const {width,height,rotated}=landscapeSize(w,h,1,1);
+    Object.assign(root.style,{position:'fixed',left:'50%',top:'50%',
+      width:width+'px',height:height+'px',margin:'0',
+      transform:'translate(-50%,-50%)'+(rotated?' rotate(90deg)':'')});
+    resize?.(width,height,rotated);
+  }
+  let requested=false;
+  async function enter(e){
+    if(requested||e.repeat||e.key==="Escape"||e.ctrlKey||e.altKey||e.metaKey)return;
+    requested=true;
+    try {
+      if(!document.fullscreenElement)
+        await document.documentElement.requestFullscreen?.();
+    } catch { /* The rotated layout stays usable without fullscreen. */ }
+    if(!controller.signal.aborted){
+      try { await screen.orientation?.lock?.('landscape'); } catch {}
+    }
+  }
+  addEventListener('resize',layout,options);
+  document.addEventListener('fullscreenchange',layout,options);
+  for(const name of ['click','keydown'])
+    document.addEventListener(name,enter,{...options,capture:true});
+  layout();
+  return ()=>{controller.abort();root.style.cssText=old};
+}
 // PlayKit.Web 1.4.0
 // Synchronous, fixed-size simulation steps with optional render interpolation.
 // Drop excess time after a stall to prevent runaway catch-up on slow devices.
@@ -124,8 +164,8 @@ audio.unlock();m=i;x=v=t=sugar=boost=0;y=310;seen.clear();panel.hidden=run=true;
 });
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);held=true};
 cv.onpointerup=cv.onpointercancel=()=>held=false;
-onkeydown=e=>{if(e.code==='Space'&&run){e.preventDefault();held=true}if(e.key==='Escape')menu()};
-onkeyup=e=>{if(e.code==='Space')held=false};onblur=()=>held=false;
+window.onkeydown=e=>{if(e.code==='Space'&&run){e.preventDefault();held=true}if(e.key==='Escape')menu()};
+window.onkeyup=e=>{if(e.code==='Space')held=false};window.onblur=()=>held=false;
 function update(d){
  if(!run)return;
  t+=d;boost=Math.max(0,boost-d);
@@ -150,16 +190,22 @@ function cup(a,b,rabbit){
  for(let i of [-22,0,22]){for(let j=0;j<5;j++)dot(i+5*Math.sin(j*1.257),6+5*Math.cos(j*1.257),4,color);dot(i,6,3,'#ffce53')}
  c.fillStyle=color;c.fillRect(-18,29,36,6);c.restore()
 }
+let W,H,offset;
+mountLandscape(document.querySelector('main'),(w,h)=>{
+ const size=landscapeSize(w,h,1120,630);
+ W=cv.width=size.worldWidth; H=cv.height=size.worldHeight; offset=(H-630)/2;
+});
 function render(){
- let g=c.createLinearGradient(0,0,0,630);g.addColorStop(0,'#68bacc');g.addColorStop(.7,'#ffe6af');g.addColorStop(1,'#ffb18e');c.fillStyle=g;c.fillRect(0,0,1120,630);dot(865,150,78,'#fff4bf');
+ c.setTransform(1,0,0,1,0,offset);
+ let g=c.createLinearGradient(0,0,0,630);g.addColorStop(0,'#68bacc');g.addColorStop(.7,'#ffe6af');g.addColorStop(1,'#ffb18e');c.fillStyle=g;c.fillRect(0,-offset,W,H);dot(865,150,78,'#fff4bf');
  for(let i=0;i<19;i++){let a=((i*397-x*.19)%1500+1500)%1500-180,b=121+i*137%510;for(let j=-2;j<=2;j++)dot(a+j*49,b,74-16*Math.abs(j),i%2?'#fff6dc':'#ffe6ce')}
- c.beginPath();for(let i=-5;i<1130;i+=5)c.lineTo(i,tea(i+x-210));for(let [f,w] of [['#fff4cb',72],['#df803f',62],['#ffb753',48],['#ffdf88',5]]){c.strokeStyle=f;c.lineWidth=w;c.stroke()}
+ c.beginPath();for(let i=-5;i<W+10;i+=5)c.lineTo(i,tea(i+x-210));for(let [f,w] of [['#fff4cb',72],['#df803f',62],['#ffb753',48],['#ffdf88',5]]){c.strokeStyle=f;c.lineWidth=w;c.stroke()}
  for(let a=450;a<finish;a+=480)if(!seen.has(a)){c.save();c.translate(a-x+210,tea(a));c.rotate(.3);c.fillStyle='#b4614a';c.fillRect(-16,-11,32,32);c.fillStyle='white';c.fillRect(-16,-16,32,32);label('✦',-9,8,21,'#e19154');c.restore()}
  for(let i=0;i<20;i++)for(let j=0;j<2;j++){c.fillStyle=(i+j)%2?'white':'#432943';c.fillRect(finish-x+210+j*28,70+i*28,28,28)}
- if(run){let a=210+Math.min(finish,t*finish/21)-x;if(a>-60&&a<1180)cup(a,tea(x+a-210)-76,true)}
+ if(run){let a=210+Math.min(finish,t*finish/21)-x;if(a>-60&&a<W+60)cup(a,tea(x+a-210)-76,true)}
  if(boost)for(let i=1;i<9;i++)dot(165-i*20,y+12*Math.sin(t*23+i),10-i,'#fffad1');
  cup(210,run?y:508,false);
- if(run){c.fillStyle='#fff7de';c.fillRect(0,0,1120,57);c.fillStyle='#b63148';c.fillRect(0,53,x/finish*1120,5);label('ABC'[m]+'   ✦   '+sugar+' sockerbitar',23,36);label(t.toFixed(1)+' s   /   21 s',450,36);label(Math.round(100*x/finish)+' %',815,36)}
+ if(run){c.setTransform(1,0,0,1,0,0);c.fillStyle='#fff7de';c.fillRect(0,0,W,57);c.fillStyle='#b63148';c.fillRect(0,53,x/finish*W,5);label('ABC'[m]+'   ✦   '+sugar+' sockerbitar',58,36);label(t.toFixed(1)+' s   /   21 s',W*.4,36);label(Math.round(100*x/finish)+' %',W*.70,36)}
 }
 createLoop({update,render}).start()
 </script>
