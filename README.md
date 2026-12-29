@@ -49,3 +49,7 @@ Välj Klassisk på startskärmen för den tidigare körningen. Lägena sparar re
 Vindbruset följer dyk, sladd och turbo. I Duell hörs en varning från höger 290 banenheter före hindret. Kaka, vind och vatten har egna träffljud. En klang markerar tredje sockerbiten.
 
 Välj bana på bildkorten och starta via koppens rekordknapp. Så spelar du visar kontrollerna. Ljudvalet sparas och delas mellan startmenyn och tepausen.
+
+## Premium Labs XXXV–XXXVIII
+
+Smillas tema och tre banvariationer delar en inspelning på 64 sekunder. Musiken börjar vid första tryckningen. Vid 78 % ökar uppspelningshastigheten gradvis med 12 % och musiken lyfts i mixen. Paus bromsar uppspelningen till stillastående. Musikvalet sparas separat och Ljud av tystar hela spelet.

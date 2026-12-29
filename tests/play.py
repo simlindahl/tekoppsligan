@@ -16,6 +16,10 @@ with sync_playwright() as pw:
   p.locator('#chart button').nth(i).tap()
   assert p.evaluate('course')==i
  shot('menu')
+ if sys.argv[1].startswith('http'):
+  p.wait_for_function('musicPlayer.state()[2]',timeout=15000)
+ p.tap('#music');assert p.evaluate("read('music',true)===false")
+ p.tap('#music')
  p.tap('#how');assert p.locator('#guide').is_visible()
  p.tap('#helpBack');p.tap('#volume');assert p.evaluate('quiet')
  p.tap('#volume');assert p.evaluate('!quiet')
@@ -31,6 +35,8 @@ with sync_playwright() as pw:
  p.locator('#chart button').first.tap()
  p.locator('#cups button').first.tap()
  p.tap('#back')
+ assert p.evaluate('musicPlayer.state()[0]===1')
+ p.tap('#pauseMusic');p.tap('#pauseMusic')
  before=p.evaluate('[x,y,t,stock,puppet.elapsed,puppet.tail.angle]')
  p.wait_for_timeout(300)
  assert p.evaluate('[x,y,t,stock,puppet.elapsed,puppet.tail.angle]')==before
