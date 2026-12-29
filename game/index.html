@@ -310,12 +310,12 @@ main button:not(.portrait,.island),#controls button,#tools button,#break button,
 #book #stickers button:nth-child(odd){rotate:-4deg}
 #book #stickers button:nth-child(even){rotate:3deg}
 #book #stickers img{height:65%;object-fit:contain}
-</style>
+</style><link rel=stylesheet href="gouache.css">
 <main><canvas id=left data-action=up1 width=1120 height=630></canvas><canvas id=right data-action=up2 hidden></canvas><div id=wide><canvas></canvas></div><div hidden id=bond></div>
 <div hidden id=hands><button aria-label="Spelare ett redo"><span>☝</span></button><button aria-label="Spelare två redo"><span>☝</span></button></div><button hidden id=back aria-label="Paus"></button><div hidden id=controls><div><button data-action=slide1 id=slide aria-label="Sladda">Sladda</button><button data-action=rush1 id=rush aria-label="Turbo">Turbo 0/3</button></div><div class=second><button data-action=slide2 id=slide2 aria-label="Sladda">Sladda</button><button data-action=rush2 id=rush2 aria-label="Turbo">Turbo 0/3</button></div></div>
 <button hidden id=skip aria-label="Hoppa över">»</button><div id=contest hidden></div><div id=book hidden>
  <div id=scraps hidden><button id=closeBook aria-label="Tillbaka">↶</button><h2 id=leafTitle></h2><div id=stickers></div><button id=turnBack aria-label="Föregående sida">‹</button><button id=turnPage aria-label="Nästa sida">›</button></div>
- <div id=house><button id=journal aria-label="Smillas samlarbok">📖</button>
+ <div id=house><button id=journal aria-label="Smillas samlarbok"></button>
   <button id=gear aria-label="Inställningar">⚙︎</button>
   <div id=seats></div>
   <div id=prizes></div>
@@ -334,7 +334,7 @@ main button:not(.portrait,.island),#controls button,#tools button,#break button,
 <p id=prompt>VÄLJ KOPP FÖR ATT STARTA</p>
 <div id=cups><button>A · Lätt</button><button>B · Studsig</button><button>C · Tung</button></div>
 <div id=summary><div id=tableau><canvas id=stage width=840 height=320 aria-label="Tekalas"></canvas><button id=cake aria-label="Smaka på bakverken"></button><button id=toast aria-label="Skåla tillsammans"></button><button id=friendSeat aria-label="Bjud din kompis på fika"></button></div><p id=details></p><p id=tip></p>
-<div hidden id=series></div><button id=again aria-label="Kör igen">↻</button><button id=next aria-label="Nästa">➜</button><button id=home aria-label="Banor">🏝</button></div>
+<div hidden id=series></div><button id=again aria-label="Kör igen">↻</button><button id=next aria-label="Nästa">➜</button><button id=home aria-label="Banor"></button></div>
 <div id=tools><button id=map>Karta</button><button id=cabinet>Porslinsskåp</button><button id=volume></button><button id=music></button><button id=how>Så spelar du</button></div></div><div hidden id=guide><p>Håll på banan för att stiga, släpp för att dyka.<br>Två spelare · välj Auto i pausmenyn för automatisk sladd och turbo.<br>Håll Sladda i teet och släpp för ett trick. Tre sockerbitar ger turbo.</p>
 <small>1 · W ELLER MELLANSLAG / D / X　 2 · ↑ / ← / →<br>STIG / SLADDA / TURBO　 P · PAUS</small><p><button id=helpBack>Tillbaka</button></p></div><div id=room hidden>
 <button id=leave>‹ Tillbaka</button><h2 id=heading></h2>
@@ -350,8 +350,9 @@ main button:not(.portrait,.island),#controls button,#tools button,#break button,
 </div>
 </section>
 <div id=break hidden><div><h2>En liten tepaus</h2><p id=assist><button id=assist1></button><button id=assist2></button></p><div id=extras hidden><button id=hand0 aria-label="Flytta vänster knappar">↕ 1</button><button id=wind>≈ Medvind</button><button id=cam>◫ Kamera</button><button id=hand1 aria-label="Flytta höger knappar">2 ↕</button></div><div id=autoHint>Tryck ⚡ för turbo · håll för bus · ↝ skyddar</div>
-<button id=resume aria-label="Fortsätt">▶</button><button id=restart aria-label="Kör om">↻</button><button id=exit aria-label="Banor">🏝</button>
+<button id=resume aria-label="Fortsätt">▶</button><button id=restart aria-label="Kör om">↻</button><button id=exit aria-label="Banor"></button>
 <p><button id=sound></button><button id=pauseMusic></button></p></div></div></main>
+<script src="gouache.js"></script>
 <script src="adventure.js"></script>
 <script src="story.js"></script>
 <script>
@@ -667,6 +668,10 @@ function createInput({root, bindings, onDisconnect = () => {}}) {
 }
 
 const panel=document.querySelector('section'),audio=createEffects({
+ breezeWash:[['noise',420,730,1.35,.052]],gullCry:[['sine',1290,755,.27,.046],['triangle',1350,820,.24,.028]],
+ ringCup:[['sine',2010,2007,.31,.05],['sine',4050,4052,.13,.024]],
+ chirp0:[['triangle',710,1330,.13,.064]],chirp1:[['triangle',533,386,.19,.076]],
+ chirp2:[['sine',902,1770,.1,.07]],chirp3:[['triangle',302,445,.21,.069]],
  skim:[['noise',2100,390,.26,.38],['sine',235,725,.135,.13]],
  pearl:[['sine',530,1250,.084,.085]],
  glug:[['sine',310,680,.126,.11]],
@@ -796,6 +801,9 @@ function actor(ctx,i,height,time,age=10,wind=0,flinch=false,focus=false,glance=f
  ctx.scale(1-stretch,1+stretch);
  const h=img.height*400/627;
  ctx.translate(-200,-h);
+ // A small head turn around the neck. Leave the paws planted on the rim.
+ const neck=profile.eye[1]+66-profile.top*400/627;
+ ctx.save();ctx.translate(257,neck);ctx.rotate(.032*kick+(glance?-.12:focus?.07:0));ctx.translate(-257,-neck);
  // Hinge the trailing half at the shoulders, keeping the face rigid.
  ctx.save();ctx.translate(200,0);ctx.transform(1,(flex+wind*18)/200,0,1,0,0);
  ctx.drawImage(img,0,0,314,img.height,-200,0,200.32,h);ctx.restore();
@@ -823,6 +831,10 @@ function actor(ctx,i,height,time,age=10,wind=0,flinch=false,focus=false,glance=f
  if(i===1)glint(ctx,262,109,14*shine);
  if(i===2)glint(ctx,205,98,12*hello);
  if(i===3)glint(ctx,270,126,11*shine);
+ Gouache.gag(ctx,i,time,profile.eye);
+ ctx.restore();
+ const paws=h*.215;
+ ctx.drawImage(img,0,img.height*.785,627,img.height*.215,0,h-paws+1.6*wave,400,paws);
  ctx.restore()
 }
 function drawCrew(ctx,pilot,skin,size,time,empty=false,age=10){
@@ -1002,7 +1014,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)
 back.onclick=()=>pause(true);
 $('home').onclick=()=>showBook(true);
 const pictures={};
-const artwork=Promise.all(['morning','coast','dusk','mouse','drivers','collection','tea','spoon','sugar','balloon','whale','gull','rower',...['isle','cloud','bloom'].flatMap(n=>[0,1,2].map(i=>n+i))].map(async name=>{
+const artwork=Promise.all(['gouache','fika','morning','coast','dusk','mouse','drivers','collection','tea','spoon','sugar','balloon','whale','gull','rower',...['isle','cloud','bloom'].flatMap(n=>[0,1,2].map(i=>n+i))].map(async name=>{
  const img=new Image();img.src=name+'.webp';await img.decode();pictures[name]=img;
 }));
 const root=document.querySelector('main');
@@ -1192,6 +1204,7 @@ function tick(d){
 }
 let awards=[];
 function render(){
+ if(run&&!paused)Gouache.budget(performance.now());
  if(!$('book').hidden){
   const time=performance.now()/1000;
   if(time-lastBook<1/30)return;lastBook=time;
@@ -1227,7 +1240,7 @@ function finishRace(){
  }else if(pair){if(complete())newSeries();scoreRound(delta)}
  if(contest)$('series').textContent=contest.text+(team?'':'　'+wins.join(' – '));
  $('again').classList.toggle('duo',pair);
- $('again').textContent=pair?'↻　↻':'↻';
+ Gouache.cut();
  const photo=pair&&!team&&!contest&&Math.abs(delta)<=350;
  const fastest=Math.min(...times),won=Adventure.mode()===5?match.shell>0:pair||fastest<=target();
  const title=Adventure.mode()===5?(won?'Tillsammans i mål!':'Försök igen!'):team?(gold?'★ ★ ★ Kompisguld':match.bursts?'★ ★ Kompissilver':'★ Kompisbrons'):pair?(delta===0?'Oavgjort!':'Spelare '+(delta<0?1:2)+' vann!'):won?'Guld!':'I mål!';
@@ -1253,7 +1266,7 @@ function finishRace(){
  result.textContent=pair?'1 · '+seconds(a.time)+'　✦　2 · '+seconds(b.time):tracks[course]+' · '+seconds(a.time)+(fresh?' · Rekord!':'');
  $('details').textContent=prize?'Ny medalj · '+tracks[course]:pair?(usedAssist?'Auto · inget rekord sparas':'Samma kopp · '+tracks[course]):a.stats();
  if(pair)$('details').textContent=awards.map((a,i)=>(i+1)+' · '+a.diploma).join('　•　')+(usedAssist&&!team?' · Utan tidsrekord':'');
- $('next').textContent='➜';
+ Gouache.paint($('next'),26);
  party=performance.now();Picnic.reset();podium()
 }
 function seconds(s){return s.toFixed(3).replace('.',',')+' s'}
@@ -1271,8 +1284,8 @@ function makeLane(id,outfit){
  function cue(events,position){audio.play(events,pair?place:position)}
  const canvas=$(id===1?'left':'right');let c=canvas.getContext('2d');
  const slide=$(id===1?'slide':'slide2'),rush=$(id===1?'rush':'rush2');
- slide.textContent='↝';slide.style.setProperty('--fill','0%');
- rush.textContent='⚡ ○○○';rush.classList.remove('ready');
+ Gouache.paint(slide,8);slide.style.setProperty('--fill','0%');
+ Gouache.paint(rush,9,0);rush.classList.remove('ready');
  let x=0,y=310,v=0,t=0,held=false,sugar=0,boost=0,seen=new Set();
  let drift=false,charge=0,flip=0,stock=0,tricks=0,toast='',ttl=0,points=[],spring=0,chain=0,land=0,lap=0;
  const player={finish:Infinity,power:0,bump:-10,bonuses:0,events:0};
@@ -1313,13 +1326,13 @@ function makeLane(id,outfit){
   surfTrail(c,t,level,screenY(y),reduced.matches);
   if(Adventure.mode()===4){
    c.save();c.textAlign='center';c.font='37px system-ui';
-   for(let j=0;j<match.balloons[id-1];j++)c.fillText('🎈',134-j*23,screenY(y)-90+j*9);
+   for(let j=0;j<match.balloons[id-1];j++)Gouache.stamp(c,4,134-j*23,screenY(y)-98+j*9,42);
    if(match.shot[id-1]>0)c.fillText('➤',210+match.shot[id-1]*164,screenY(y)-100);
    c.restore()
   }
   if(Adventure.mode()===5&&!match.linked){
    c.save();c.textAlign='center';c.font='40px system-ui';
-   c.fillText(match.shell?'🥚':'🍳',142,screenY(y)-78);c.restore()
+   Gouache.stamp(c,match.shell?5:15,142,screenY(y)-85,55);c.restore()
   }
   if(!pair)return;
   if(partners()){
@@ -1602,9 +1615,11 @@ function startingGrid(){
  badge(W/2-195,38-offset,390,60);
  label(pair?(names[pilots[id-1]])+' · '+(id===1?'W / D / X':'↑ / ← / →'):tracks[course],W/2,78-offset,32);
  dot(W/2,172,46,id===1?'#a33243':'#14666b');
- label(waiting()?(match.ready[id-1]?'✓':'☝'):countdown>1.8?'✦':String(Math.ceil(countdown/.6)),W/2,193,58,'#fff8df');
+ if(waiting())Gouache.stamp(c,match.ready[id-1]?28:27,W/2,172,78);else label(countdown>1.8?'✦':String(Math.ceil(countdown/.6)),W/2,193,58,'#fff8df');
  badge(W/2-240,460,480,50);
- label(pair&&styleId>=3?['🍓 + 🍓 ➜ ★','⚡ ➜ 🎈   ↝','☝ + ☝ ➜ 🥚'][styleId-3]:pair?(partners()?'☝ + ☝  ➜  ♥  ⚡':styleId===2?'☝ ↑      ↝      ⚡':'☝ ⚡    ➜    ☁    ➜    ↝'):'Tryck vid Kör! för perfekt start',W/2,494,26);
+ const steps=pair?[[9,12,31],[27,1,9],[27,8,9],[3,3,28],[9,4,31],[27,1,5]][styleId]:[27,2,9];
+ steps.forEach((n,j)=>Gouache.stamp(c,n,W/2+(j-1)*122,485,42));
+ for(const dx of [-61,61])label('➜',W/2+dx,494,24);
  c.restore()
 }
 function release(){
@@ -1669,12 +1684,11 @@ function update(d){
  explore(d,previousX);trackRace(d,previousX);surfFeedback(d);pose(d);
  lap++;
  points.unshift([x,y,boost>0,sliding]);points.length=Math.min(24,points.length);
- slide.textContent=charge>=.55?'↻ ✦':drift&&!sliding?'↓':'↝';
+ const armed=playful()&&[0,4].includes(styleId)&&stock>=3&&!assisted[id-1];
+ Gouache.paint(slide,pending||match.shot[id-1]>0?31:charge>=.55?24:8);
  slide.style.setProperty('--fill',Math.min(100,100*charge/.55)+'%');
- rush.textContent=boost>.6?'⚡ …':stock>=3?'⚡⚡':'⚡ '+'●'.repeat(stock)+'○'.repeat(3-stock);rush.classList.toggle('ready',stock>=3&&boost<=.6);
- if(playful()&&[0,4].includes(styleId)&&stock>=3&&!assisted[id-1])rush.textContent='⚡ · '+(styleId===4?'🎈':sweets[gift]);
- if(pending||match.shot[id-1]>0)slide.textContent='◆ ↝';
- if(holdRush&&stock>=3&&!sent)rush.textContent=(styleId===4?'🎈':sweets[gift])+' '+('●'.repeat(Math.min(3,Math.floor(holdRush*7))));
+ rush.classList.toggle('ready',stock>=3&&boost<=.6);
+ Gouache.paint(rush,armed?(styleId===4?4:12+gift):9,holdRush&&armed&&!sent?Math.min(3,Math.floor(holdRush*7)):stock);
  slide.classList.toggle('shield',!!pending||match.shot[id-1]>0);
  if(x>=finish*.78)musicPlayer.accelerate();
 
@@ -1777,7 +1791,9 @@ function depth(close){
  if(close)strip('bloom',650,1.24,-80,H-offset+18,Math.min(119,80+offset*.24),.98);
  else{
   strip('cloud',720,.054,-200+tick*3,155-offset*.67,86,.59);
+  if(Gouache.rich)strip('isle',880,.089,-340,380+offset*.42,68,.52);
   strip('isle',1080,.164,-738,531+offset*.62,90,.93);
+  if(Gouache.rich)strip('bloom',960,.61,-210,620+offset*.74,74,.68);
   strip('cloud',1160,.39,-320,570+offset*.8,78,.48)
  }
 }
@@ -1817,7 +1833,9 @@ function smilla(){
  }
  actor(c,pilot,73,clock+id,Math.min(t-impact,t-launch),p.wind,t-player.bump<.16,charge>.35,glance);
  c.restore();
- art('china',-5,-3,53,-.015)
+ c.save();c.rotate(still?0:.023*Math.sin(clock*20)*p.wind+.008*sink);
+ art('china',-5,-3,53,-.015);
+ Gouache.china(c,still?0:clock,sink,lean);c.restore()
 }
 function scenery(){
  const img=[pictures.morning,pictures.coast,pictures.dusk][course];
@@ -1863,11 +1881,12 @@ function scenery(){
  }
 }
  // Contact uses the same tolerance and branch as the speed reward.
+ let lastWet=-9,airAt=3;
  let riding=false,rideTime=0,entry=-10,popTime=-10,nextPop=0,bubble=0;
  function surfFeedback(d){
   const wet=near()&&!flip&&x<finish;
   if(wet&&!riding){
-   if(t-entry>.36){entry=t;cue(['skim'])}
+   if(t-entry>.36){entry=t;cue(t-lastWet>1.8?['skim','chirp'+pilots[id-1]]:['skim'])}
    nextPop=t+.32
   }
   rideTime=wet?rideTime+d:0;
@@ -1880,6 +1899,9 @@ function scenery(){
    const strength=.57+.18*Math.min(1,rideTime)+.08*Math.sin(13*t+id)+.06*Math.sin(23*t)+((boost||drift) ? .18 : 0);
    audio.pour(id,wet?strength:0,pair?place().pan:0)
   }
+  if(wet)lastWet=t;
+  if(riding&&!wet&&t-entry>.35)cue(['ringCup']);
+  if(t>airAt&&id===1){cue([course===1&&airAt%2?'gullCry':'breezeWash']);airAt+=7}
   riding=wet
  }
  function foam(){
@@ -1920,6 +1942,17 @@ function scenery(){
  }
 function wake(){
  if(reduced.matches)return;
+ if(t-lastWet<.65){
+  c.save();
+  for(let j=0;j<6;j++){
+   const k=(lastWet*2+j/6)%1+t-lastWet;
+   if(k>1)continue;
+   const a=210-k*184;
+   c.globalAlpha=(1-k)*.85;
+   Story.oval(c,a,screenY(tea(x+a-210))+12,6+k*35,2+6*k,'#fff5d75e','#fffcdf')
+  }
+  c.restore()
+ }
  for(let j=0;j<14;j++){
   const a=(j*147+W*20-x*.86)%W,b=screenY(tea(x+a-210)),k=(j*.37+t*.66)%1;
   c.beginPath();c.strokeStyle='rgba(255,255,225,'+(.34*(1-k))+')';c.lineWidth=2;
@@ -1967,6 +2000,7 @@ function ribbon(){
    c.restore()
  }
  Story.liquid(c,W,x,t,course,dx=>screenY(tea(x+dx)),riding,reduced.matches);
+ Gouache.surface(c,W,x,reduced.matches?0:t,dx=>screenY(tea(x+dx)),riding,outfit);
  if(Adventure.weather===4){
   c.save();c.strokeStyle='#9ffdfb';c.lineWidth=5;c.beginPath();
   for(let a=-32;a<W*1.2;a+=13)c.lineTo(a,screenY(tea(x+a-210))+2);
@@ -2311,6 +2345,6 @@ artwork.then(()=>{
  });
  paintSets();
  document.querySelectorAll('#cups button').forEach(b=>b.disabled=false);
- setupBook();menu();showBook(false);render();createLoop({update:tick,render,rate:()=>slowTicks>0 ? .4 : 1}).start()
+ setupBook();Gouache.setup();menu();showBook(false);render();createLoop({update:tick,render,rate:()=>slowTicks>0 ? .4 : 1}).start()
 }).catch(()=>{result.textContent='Bilderna kunde inte laddas. Ladda om sidan.'});
 </script>

@@ -8,6 +8,7 @@ with sync_playwright() as pw:
  p.goto(sys.argv[1])
  p.wait_for_selector('#travel')
  assert p.evaluate('!pair')
+ assert p.locator('#travel .enamel').evaluate('el=>el.offsetWidth>=28')
  def ready():
   p.locator('#hands button').first.tap()
   assert p.evaluate("waiting()&&lanes.every(l=>l.state().x===0)")
@@ -26,13 +27,15 @@ with sync_playwright() as pw:
  p.tap('.remove');assert p.evaluate('!pair')
  p.tap('#travel');p.locator('.island').nth(2).tap()
  assert p.evaluate('course===2')
+ assert p.locator('#sail .enamel').evaluate('el=>el.offsetWidth>=28')
+ assert p.locator('#modes .enamel').count()==6
  p.wait_for_function('focusX>.8')
  p.tap('#sail');p.tap('#skip');p.tap('#back');p.tap('#exit')
  p.tap('#returnHome');p.tap('#gear')
  def shot(n):
   if os.getenv('SHOTS'):p.screenshot(path='/tmp/tea'+str(n)+'.jpg')
  p.wait_for_function("document.querySelectorAll('#cups button:enabled').length===3")
- assert p.evaluate("Object.values(pictures).filter(i=>i.naturalWidth>0).length===22")
+ assert p.evaluate("Object.values(pictures).filter(i=>i.naturalWidth>0).length===24")
  p.wait_for_timeout(450)
  for i in [2,1,0]:
   p.locator('#chart button').nth(i).tap()
